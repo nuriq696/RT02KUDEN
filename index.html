@@ -390,6 +390,15 @@
   appId: "1:255585706679:web:0ff93d27b37f46e75f2332",
     };
 
+    let app = null;
+    let auth = null;
+    let db = null;
+    if (!IS_PREVIEW) {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    }
+
     let currentUser = null;
     let currentPage = 'dashboard';
     let globalSearchQuery = '';
@@ -609,7 +618,10 @@
         : 'py-2 rounded-full text-xs font-bold transition-all text-muted';
     };
 
-    window.handleLogout = function() {
+    window.handleLogout = async function() {
+      if (!IS_PREVIEW && auth) {
+        try { await signOut(auth); } catch (err) { console.error(err); }
+      }
       currentUser = null;
       document.getElementById('app-screen').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
@@ -914,6 +926,14 @@
           enterApp({ id: 'admin_1', nama: 'Ketua RT 02', email, role: 'admin' });
         } else {
           showToast('Email atau password admin demo salah!', 'error');
+        }
+      } else {
+        try {
+          const cred = await signInWithEmailAndPassword(auth, email, pw);
+          await enterApp({ id: cred.user.uid, nama: cred.user.displayName || 'Admin RT 02', email: cred.user.email, role: 'admin' });
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal login Firebase: ' + (err.code || err.message), 'error');
         }
       }
     };
