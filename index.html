@@ -406,6 +406,61 @@
     const esc = (str) => String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const fmtRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
+    // Normalisasi berbagai format tanggal (termasuk angka seri Excel) ke YYYY-MM-DD
+    const normalizeDateStr = (val) => {
+      if (val === null || val === undefined || val === '') return '';
+      if (val instanceof Date && !isNaN(val)) {
+        const y = val.getFullYear();
+        const m = String(val.getMonth() + 1).padStart(2, '0');
+        const d = String(val.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      const raw = String(val).trim();
+      if (!raw) return '';
+      // Jika berupa angka seri Excel (misal: 30444)
+      if (/^\d{4,6}(\.\d+)?$/.test(raw)) {
+        const serial = Number(raw);
+        if (serial > 1 && serial < 100000) {
+          const utcDays = Math.floor(serial - 25569);
+          const dt = new Date(utcDays * 86400 * 1000);
+          if (!isNaN(dt)) {
+            const y = dt.getUTCFullYear();
+            const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+            const d = String(dt.getUTCDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+          }
+        }
+      }
+      // Jika sudah YYYY-MM-DD
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+      // Jika format DD/MM/YYYY atau DD-MM-YYYY
+      const dmy = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmy) {
+        return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      }
+      // Fallback Date parser
+      const parsed = new Date(raw);
+      if (!isNaN(parsed)) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      return raw;
+    };
+
+    const calcAgeFromDate = (tgl) => {
+      const norm = normalizeDateStr(tgl);
+      if (!norm) return null;
+      const dob = new Date(norm);
+      if (isNaN(dob)) return null;
+      const now = new Date();
+      let age = now.getFullYear() - dob.getFullYear();
+      const m = now.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+      return age >= 0 ? age : null;
+    };
+
     const SEED_DATA = {
       pengaturan_rt: [{
         id: 'config_utama',
@@ -1276,6 +1331,7 @@
                 ${activeTab==='aktif'
                   ? `<button onclick="window._downloadTemplateWarga()" class="clay-btn-soft px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" title="Download Template Excel"><i data-lucide="file-down" class="w-4 h-4 text-[#226B44]"></i> Template</button>
                      <button onclick="window._openImportWarga()" class="clay-btn-soft px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" title="Import dari Excel"><i data-lucide="file-up" class="w-4 h-4 text-[#7C6AC4]"></i> Import Excel</button>
+                     ${allWarga.length > 0 ? `<button onclick="window._openConfirmDeleteAllWarga()" class="clay-btn-soft px-3.5 py-2 text-xs font-bold text-[#B0413E] flex items-center gap-1.5" title="Hapus Semua Data Warga"><i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua</button>` : ''}
                      <button onclick="window._openFormWarga()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Warga</button>`
                   : `<button onclick="window._openFormMutasi()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="arrow-left-right" class="w-4 h-4"></i> Catat Mutasi</button>`
                 }
@@ -1519,6 +1575,52 @@
       navigateTo('warga', true);
     };
 
+    window._openConfirmDeleteAllWarga = async () => {
+      const allWarga = await dbGetAll('warga');
+      if (!allWarga.length) return showToast('Daftar warga sudah kosong.', 'info');
+      openModal('Konfirmasi Hapus Semua Warga', `
+        <div class="space-y-4 text-xs">
+          <div class="p-4 rounded-[18px] bg-[#FDE2E0] text-[#8F4A45] space-y-1">
+            <p class="font-extrabold text-sm flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i> Tindakan Tidak Dapat Dibatalkan!
+            </p>
+            <p>Anda akan menghapus seluruh <b>${allWarga.length} data warga</b> dari daftar aktif.</p>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
+            <button type="button" id="btn-confirm-del-all-warga" class="px-5 py-2 rounded-full bg-[#DC2626] text-white font-extrabold shadow-md hover:brightness-95 transition inline-flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-4 h-4"></i> Ya, Hapus Semua
+            </button>
+          </div>
+        </div>
+      `);
+      document.getElementById('btn-confirm-del-all-warga').onclick = async () => {
+        const btn = document.getElementById('btn-confirm-del-all-warga');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Menghapus...';
+        }
+        try {
+          if (IS_PREVIEW) {
+            localStorage.setItem(LS_PREFIX + 'warga', JSON.stringify([]));
+          } else {
+            await Promise.all(allWarga.map(w => dbDelete('warga', w.id)));
+          }
+          showToast(`Berhasil menghapus ${allWarga.length} data warga!`, 'info');
+          closeModal();
+          navigateTo('warga', true);
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal menghapus semua data warga.', 'error');
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i> Ya, Hapus Semua';
+            lucide.createIcons();
+          }
+        }
+      };
+    };
+
     window._openDetailWarga = async (id) => {
       const list = await dbGetAll('warga');
       const w = list.find(x => x.id === id);
@@ -1681,34 +1783,44 @@
       if (typeof XLSX === 'undefined') {
         return showToast('Library Excel belum siap, silakan muat ulang halaman.', 'error');
       }
-      const rows = [{
-        'Nama Lengkap': 'Contoh Warga',
-        'No. KK': '3402010101010099',
-        'NIK': '3402011205900099',
-        'Jenis Kelamin': 'Laki-laki',
-        'No. Rumah / Alamat': 'A-10',
-        'Tempat Lahir': 'Yogyakarta',
-        'Tanggal Lahir': '1990-05-12',
-        'Status Keluarga': 'Kepala Keluarga',
-        'Status Tinggal': 'Tetap',
-        'Golongan Darah': 'O',
-        'Bansos': 'Tidak Menerima',
-        'Pekerjaan': 'Karyawan Swasta',
-        'No. HP': '081234567899'
-      }];
+      const rows = [
+        {
+          'Nama Lengkap': 'Contoh Warga 1',
+          'No. KK': '3402010101010099',
+          'NIK': '3402011205900099',
+          'Jenis Kelamin': 'Laki-laki',
+          'No. Rumah / Alamat': 'A-10',
+          'Tempat Lahir': 'Yogyakarta',
+          'Tanggal Lahir (YYYY-MM-DD)': '1990-05-12',
+          'Status Keluarga': 'Kepala Keluarga',
+          'Status Tinggal': 'Tetap',
+          'Golongan Darah': 'O',
+          'Bansos': 'Tidak Menerima',
+          'Pekerjaan': 'Karyawan Swasta',
+          'No. HP': '081234567899'
+        }
+      ];
       const ws = XLSX.utils.json_to_sheet(rows);
+      // Set kolom Tanggal Lahir sebagai teks agar tidak diubah otomatis oleh Excel
+      if (ws['G2']) ws['G2'].t = 's';
+      ws['!cols'] = [
+        { wch: 22 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 18 },
+        { wch: 16 }, { wch: 26 }, { wch: 18 }, { wch: 15 }, { wch: 15 },
+        { wch: 16 }, { wch: 20 }, { wch: 16 }
+      ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Template Warga');
       XLSX.writeFile(wb, 'Template_Data_Warga_RT02.xlsx');
-      showToast('Template Excel berhasil diunduh!');
+      showToast('Template Excel terbaru berhasil diunduh!');
     };
 
     window._openImportWarga = () => {
       openModal('Import Data Warga dari Excel', `
         <form id="form-import-warga" class="space-y-4 text-xs">
-          <div class="p-3.5 rounded-[18px] bg-[#EAE2FB]/60 text-[#5B4D96]">
+          <div class="p-3.5 rounded-[18px] bg-[#EAE2FB]/60 text-[#5B4D96] space-y-1">
             <p class="font-bold">Petunjuk:</p>
-            <p class="mt-0.5">Gunakan file <b>.xlsx</b> atau <b>.csv</b> sesuai format dari tombol <b>Template</b>.</p>
+            <p>Gunakan file <b>.xlsx</b> atau <b>.csv</b> sesuai format dari tombol <b>Template</b>.</p>
+            <p class="text-[11px] opacity-90">Tanggal lahir (format <b>YYYY-MM-DD</b>, <b>DD/MM/YYYY</b>, maupun angka seri Excel) akan <b>otomatis dikonversi</b> dan usia warga langsung terhitung.</p>
           </div>
           <div>
             <label class="font-bold ml-2">Pilih File Excel (.xlsx / .csv)</label>
@@ -1732,7 +1844,7 @@
 
         try {
           const buf = await file.arrayBuffer();
-          const wb = XLSX.read(buf, { type: 'array' });
+          const wb = XLSX.read(buf, { type: 'array', cellDates: true });
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
           if (!rows.length) return showToast('File Excel kosong!', 'error');
@@ -1741,6 +1853,8 @@
           for (const r of rows) {
             const nama = String(r['Nama Lengkap'] || r['namaLengkap'] || '').trim();
             if (!nama) continue;
+            const rawTgl = r['Tanggal Lahir (YYYY-MM-DD)'] ?? r['Tanggal Lahir'] ?? r['tanggalLahir'] ?? '';
+            const tglLahirNorm = normalizeDateStr(rawTgl);
             await dbAdd('warga', {
               namaLengkap: nama,
               noKk: String(r['No. KK'] || r['noKk'] || '').trim(),
@@ -1748,7 +1862,7 @@
               jenisKelamin: String(r['Jenis Kelamin'] || r['jenisKelamin'] || 'Laki-laki').trim(),
               noRumah: String(r['No. Rumah / Alamat'] || r['No. Rumah'] || r['noRumah'] || '-').trim(),
               tempatLahir: String(r['Tempat Lahir'] || r['tempatLahir'] || '').trim(),
-              tanggalLahir: String(r['Tanggal Lahir'] || r['tanggalLahir'] || '').trim(),
+              tanggalLahir: tglLahirNorm,
               statusKeluarga: String(r['Status Keluarga'] || r['statusKeluarga'] || 'Kepala Keluarga').trim(),
               statusTinggal: String(r['Status Tinggal'] || r['statusTinggal'] || 'Tetap').trim(),
               golonganDarah: String(r['Golongan Darah'] || r['golonganDarah'] || 'Tidak Tahu').trim(),
@@ -1762,7 +1876,7 @@
             });
             count++;
           }
-          showToast(`${count} data warga berhasil diimport!`);
+          showToast(`${count} data warga berhasil diimport (tanggal lahir & usia otomatis terbaca)!`);
           closeModal();
           navigateTo('warga', true);
         } catch (err) {
