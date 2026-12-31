@@ -312,8 +312,8 @@
         <!-- DESKTOP SIDEBAR -->
         <aside class="hidden md:flex flex-col w-64 shrink-0 clay-sidebar p-5 text-white sticky top-5 h-[calc(100vh-40px)] overflow-y-auto no-scrollbar">
           <div class="flex flex-col items-center text-center mb-6">
-            <div class="w-16 h-16 rounded-full bg-white/25 border-2 border-white/60 flex items-center justify-center text-2xl font-extrabold mb-2.5 shadow-inner" id="sidebar-avatar">
-              A
+            <div class="w-16 h-16 rounded-full bg-white/25 border-2 border-white/60 flex items-center justify-center text-2xl font-extrabold mb-2.5 shadow-inner overflow-hidden" id="sidebar-avatar">
+              <img src="https://lh3.googleusercontent.com/d/11hmvVofXOcGdvbh4BTiySJBCeR9hYzZn" alt="Ketua RT 02" onerror="this.style.display='none'; this.parentElement.textContent='K';" class="w-full h-full object-cover" />
             </div>
             <h2 class="font-extrabold text-sm leading-tight" id="sidebar-name">Pengurus RT</h2>
             <p class="text-[11px] text-white/80 mt-0.5 px-2.5 py-0.5 rounded-full bg-white/15" id="sidebar-role">Admin RT 02</p>
@@ -1048,7 +1048,7 @@
       document.getElementById('app-screen').classList.remove('hidden');
 
       const initial = (user.nama || 'U').trim().charAt(0).toUpperCase();
-      document.getElementById('sidebar-avatar').textContent = initial;
+      document.getElementById('sidebar-avatar').innerHTML = `<img src="https://lh3.googleusercontent.com/d/11hmvVofXOcGdvbh4BTiySJBCeR9hYzZn" alt="${esc(user.nama || 'Ketua RT 02')}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';" class="w-full h-full object-cover" />`;
       document.getElementById('header-avatar').textContent = initial;
       document.getElementById('sidebar-name').textContent = user.nama || 'Pengguna';
       document.getElementById('sidebar-role').textContent = user.role === 'admin' ? 'Admin RT 02' : 'Warga RT 02';
@@ -2010,7 +2010,9 @@
       const totalGabungan = saldoB1 + saldoB2;
       const fmtRpSigned = (n) => (n < 0 ? '-' : '') + fmtRp(Math.abs(n));
 
-      const bulanOptions = [...new Set(list.map(k => (k.tanggal || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+      const currentYear = new Date().getFullYear();
+      const allMonthsYear = Array.from({ length: 12 }, (_, idx) => `${currentYear}-${String(idx + 1).padStart(2, '0')}`);
+      const bulanOptions = [...new Set([...allMonthsYear, ...list.map(k => (k.tanggal || '').slice(0, 7)).filter(Boolean)])].sort().reverse();
       const selectedBulan = window._kasBulanFilter || '';
       const filteredList = selectedBulan ? list.filter(k => (k.tanggal || '').startsWith(selectedBulan)) : list;
 
@@ -2237,7 +2239,8 @@
       if (!isAdmin()) list = list.filter(i => i.wargaId === currentUser.id || (i.namaWarga || '').toLowerCase() === (currentUser.nama || '').toLowerCase());
       if (globalSearchQuery) list = list.filter(i => `${i.namaWarga} ${i.noRumah} ${i.bulan} ${i.status}`.toLowerCase().includes(globalSearchQuery));
 
-      const bulanIuranOptions = [...new Set(list.map(i => i.bulan).filter(Boolean))];
+      const allBulanIndoYear = bulanIndo.map(b => `${b} ${now.getFullYear()}`);
+      const bulanIuranOptions = [...new Set([...allBulanIndoYear, ...list.map(i => i.bulan).filter(Boolean)])];
       const selectedIuranBulan = window._iuranBulanFilter || '';
       const iuranSearchQ = (window._iuranSearchQ || '').toLowerCase().trim();
       const byBulan = selectedIuranBulan ? list.filter(i => i.bulan === selectedIuranBulan) : list;
@@ -2860,7 +2863,8 @@
         list = list.filter(p => `${p.namaWarga} ${p.noRumah} ${p.keperluan || ''} ${p.status}`.toLowerCase().includes(globalSearchQuery));
       }
 
-      const bulanSet = new Set();
+      const currentYearPj = new Date().getFullYear();
+      const bulanSet = new Set(Array.from({ length: 12 }, (_, idx) => `${currentYearPj}-${String(idx + 1).padStart(2, '0')}`));
       list.forEach(p => {
         if (p.tanggalPengajuan) bulanSet.add(p.tanggalPengajuan.slice(0, 7));
         p.riwayat.forEach(r => {
@@ -3345,11 +3349,11 @@
       const today = new Date().toISOString().slice(0, 10);
       openModal('Catat Peminjam Baru', `
         <form id="form-pinjaman-baru" class="space-y-4 text-xs">
-          <div>
-            <label class="font-bold ml-2">Pilih Warga</label>
-            <select name="wargaId" required class="clay-input w-full px-3.5 py-2.5 mt-1">
-              ${wargaList.map(w => `<option value="${esc(w.id)}">${esc(w.namaLengkap)} (${esc(w.noRumah || '-')})</option>`).join('')}
-            </select>
+          <div class="relative">
+            <label class="font-bold ml-2">Cari &amp; Pilih Warga (Ketik inisial / nama)</label>
+            <input type="text" id="pinjaman-warga-input" autocomplete="off" required placeholder="Ketik inisial huruf, nama, atau blok rumah..." class="clay-input w-full px-3.5 py-2.5 mt-1" />
+            <input type="hidden" id="pinjaman-warga-id" name="wargaId" value="" />
+            <div id="pinjaman-warga-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-[18px] shadow-xl border border-ink/10 max-h-48 overflow-y-auto"></div>
           </div>
           <div>
             <label class="font-bold ml-2">Tanggal Pinjaman</label>
@@ -3369,11 +3373,54 @@
           </div>
         </form>
       `);
+
+      const inpWarga = document.getElementById('pinjaman-warga-input');
+      const hiddenWargaId = document.getElementById('pinjaman-warga-id');
+      const sugBox = document.getElementById('pinjaman-warga-suggestions');
+
+      if (inpWarga && sugBox) {
+        inpWarga.oninput = (e) => {
+          const q = (e.target.value || '').toLowerCase().trim();
+          hiddenWargaId.value = '';
+          if (!q) {
+            sugBox.classList.add('hidden');
+            sugBox.innerHTML = '';
+            return;
+          }
+          const exact = wargaList.find(w => (w.namaLengkap || '').toLowerCase() === q);
+          if (exact) hiddenWargaId.value = exact.id;
+
+          const matches = wargaList.filter(w =>
+            `${w.namaLengkap || ''} ${w.noRumah || ''}`.toLowerCase().includes(q)
+          );
+          if (matches.length === 0) {
+            sugBox.innerHTML = '<div class="px-4 py-2.5 text-xs text-muted">Warga tidak ditemukan</div>';
+          } else {
+            sugBox.innerHTML = matches.map(w => `
+              <button type="button" data-id="${esc(w.id)}" data-nama="${esc(w.namaLengkap)}" data-rumah="${esc(w.noRumah || '-')}" class="w-full text-left px-4 py-2.5 hover:bg-[#EAE2FB]/60 transition border-b border-ink/5 last:border-0 flex items-center justify-between gap-2">
+                <span class="font-bold text-ink">${esc(w.namaLengkap)}</span>
+                <span class="text-[11px] text-muted">Blok ${esc(w.noRumah || '-')}</span>
+              </button>
+            `).join('');
+            sugBox.querySelectorAll('button[data-id]').forEach(btn => {
+              btn.onclick = () => {
+                hiddenWargaId.value = btn.dataset.id;
+                inpWarga.value = btn.dataset.nama;
+                sugBox.classList.add('hidden');
+              };
+            });
+          }
+          sugBox.classList.remove('hidden');
+        };
+      }
+
       document.getElementById('form-pinjaman-baru').onsubmit = async (e) => {
         e.preventDefault();
         const fd = Object.fromEntries(new FormData(e.target).entries());
-        const w = wargaList.find(x => x.id === fd.wargaId);
-        if (!w) return;
+        const typedName = (inpWarga?.value || '').trim().toLowerCase();
+        const w = wargaList.find(x => x.id === fd.wargaId) ||
+                  wargaList.find(x => (x.namaLengkap || '').toLowerCase() === typedName);
+        if (!w) return showToast('Pilih warga dari daftar hasil pencarian terlebih dahulu!', 'error');
         const nominal = Number(fd.nominalPinjaman || 0);
         if (nominal <= 0) return showToast('Nominal pinjaman harus lebih dari 0', 'error');
         const tgl = fd.tanggalPengajuan || today;
