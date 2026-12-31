@@ -634,7 +634,7 @@
         if (idx !== -1) { list[idx] = { ...list[idx], ...data }; localStorage.setItem(LS_PREFIX + col, JSON.stringify(list)); }
         return;
       }
-      await updateDoc(doc(db, col, id), data);
+      await setDoc(doc(db, col, id), data, { merge: true });
     }
     async function dbDelete(col, id) {
       if (IS_PREVIEW) {
@@ -2203,8 +2203,37 @@
     };
 
     async function renderIuran(container) {
-      let [list, cfgList] = await Promise.all([dbGetAll('iuran_warga'), dbGetAll('pengaturan_rt')]);
+      let [list, cfgList, wargaList] = await Promise.all([
+        dbGetAll('iuran_warga'),
+        dbGetAll('pengaturan_rt'),
+        dbGetAll('warga')
+      ]);
       const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
+      const bulanIndo = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const now = new Date();
+      const bulanDefault = `${bulanIndo[now.getMonth()]} ${now.getFullYear()}`;
+      const nominalDefault = Number(cfg.nominalIuranDefault || 50000);
+
+      // Pastikan setiap warga di koleksi 'warga' tetap terdeteksi di daftar iuran bulan berjalan
+      const existingKeys = new Set(list.map(i => `${i.wargaId || ''}_${(i.bulan || '').toLowerCase()}`));
+      wargaList.forEach(w => {
+        const key = `${w.id}_${bulanDefault.toLowerCase()}`;
+        if (!existingKeys.has(key)) {
+          list.push({
+            id: `virtual_${w.id}`,
+            isVirtual: true,
+            wargaId: w.id,
+            namaWarga: w.namaLengkap || 'Warga',
+            noRumah: w.noRumah || '-',
+            bulan: bulanDefault,
+            nominal: nominalDefault,
+            status: 'Belum',
+            tanggalBayar: '',
+            bendahara: 'Bendahara 1'
+          });
+        }
+      });
+
       if (!isAdmin()) list = list.filter(i => i.wargaId === currentUser.id || (i.namaWarga || '').toLowerCase() === (currentUser.nama || '').toLowerCase());
       if (globalSearchQuery) list = list.filter(i => `${i.namaWarga} ${i.noRumah} ${i.bulan} ${i.status}`.toLowerCase().includes(globalSearchQuery));
 
@@ -2332,9 +2361,34 @@
     }
 
     window._openBayarIuran = async (id) => {
-      const [list, cfgList] = await Promise.all([dbGetAll('iuran_warga'), dbGetAll('pengaturan_rt')]);
+      const [list, cfgList, wargaList] = await Promise.all([
+        dbGetAll('iuran_warga'),
+        dbGetAll('pengaturan_rt'),
+        dbGetAll('warga')
+      ]);
       const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
-      const item = list.find(x => x.id === id);
+      const isVirtual = String(id).startsWith('virtual_');
+      let item = list.find(x => x.id === id);
+      if (!item && isVirtual) {
+        const wid = String(id).replace('virtual_', '');
+        const w = wargaList.find(x => x.id === wid);
+        if (w) {
+          const bulanIndo = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+          const now = new Date();
+          item = {
+            id,
+            isVirtual: true,
+            wargaId: w.id,
+            namaWarga: w.namaLengkap || 'Warga',
+            noRumah: w.noRumah || '-',
+            bulan: `${bulanIndo[now.getMonth()]} ${now.getFullYear()}`,
+            nominal: Number(cfg.nominalIuranDefault || 50000),
+            status: 'Belum',
+            tanggalBayar: '',
+            bendahara: 'Bendahara 1'
+          };
+        }
+      }
       if (!item) return showToast('Data iuran tidak ditemukan', 'error');
       const today = new Date().toISOString().slice(0, 10);
       const nominalDefault = Number(cfg.nominalIuranDefault || item.nominal || 50000);
@@ -2375,12 +2429,21 @@
       document.getElementById('form-bayar-iuran').onsubmit = async (e) => {
         e.preventDefault();
         const fd = Object.fromEntries(new FormData(e.target).entries());
-        await dbUpdate('iuran_warga', id, {
+        const payload = {
+          wargaId: item.wargaId,
+          namaWarga: item.namaWarga,
+          noRumah: item.noRumah || '-',
+          bulan: item.bulan,
           nominal: Number(fd.nominal || nominalDefault),
           tanggalBayar: fd.tanggalBayar || today,
           bendahara: fd.bendahara || 'Bendahara 1',
           status: 'Lunas'
-        });
+        };
+        if (item.isVirtual) {
+          await dbAdd('iuran_warga', payload);
+        } else {
+          await dbUpdate('iuran_warga', id, payload);
+        }
         showToast(`Pembayaran iuran ${item.namaWarga} berhasil dicatat!`);
         closeModal();
         navigateTo('iuran', true);
