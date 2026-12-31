@@ -241,7 +241,7 @@
           <div class="w-20 h-20 mx-auto mb-3 rounded-[22px] bg-white/90 p-1.5 flex items-center justify-center shadow-lg overflow-hidden border border-white">
             <img src="https://lh3.googleusercontent.com/d/1wKyoV-zibsYTg0ceIBZlVkZnA9ZkuJnE" alt="Logo SIM-RT 02" onerror="this.src='https://placehold.co/120x120/9A8AD9/FFFFFF?text=RT+02'" class="w-full h-full object-contain rounded-[16px]" />
           </div>
-          <h1 class="text-2xl font-extrabold text-ink font-display">SIM-RT 02 Digital</h1>
+          <h1 class="text-2xl font-extrabold text-ink font-display">Kuden RT 02 Digital</h1>
           <p class="text-sm text-muted mt-1">Sistem Informasi Manajemen Rukun Tetangga</p>
           <span id="mode-badge" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FFF2CC] text-[#7D631A]">
             <span class="w-2 h-2 rounded-full bg-[#D9A726]"></span> Mode Demo / Preview
@@ -1048,7 +1048,12 @@
       document.getElementById('app-screen').classList.remove('hidden');
 
       const initial = (user.nama || 'U').trim().charAt(0).toUpperCase();
-      document.getElementById('sidebar-avatar').innerHTML = `<img src="https://lh3.googleusercontent.com/d/11hmvVofXOcGdvbh4BTiySJBCeR9hYzZn" alt="${esc(user.nama || 'Ketua RT 02')}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';" class="w-full h-full object-cover" />`;
+      const sidebarAvatar = document.getElementById('sidebar-avatar');
+      if (user.role === 'admin') {
+        sidebarAvatar.innerHTML = `<img src="https://lh3.googleusercontent.com/d/11hmvVofXOcGdvbh4BTiySJBCeR9hYzZn" alt="${esc(user.nama || 'Ketua RT 02')}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';" class="w-full h-full object-cover" />`;
+      } else {
+        sidebarAvatar.textContent = initial;
+      }
       document.getElementById('header-avatar').textContent = initial;
       document.getElementById('sidebar-name').textContent = user.nama || 'Pengguna';
       document.getElementById('sidebar-role').textContent = user.role === 'admin' ? 'Admin RT 02' : 'Warga RT 02';
@@ -2055,10 +2060,11 @@
               <i data-lucide="history" class="w-4 h-4 text-[#7C6AC4]"></i> Riwayat Transaksi
             </h3>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="kas-filter-bulan" class="clay-input px-3.5 py-2 text-xs font-bold">
-                <option value="">Semua Bulan</option>
-                ${bulanOptions.map(ym => `<option value="${esc(ym)}" ${selectedBulan===ym?'selected':''}>${esc(formatBulanLabel(ym))}</option>`).join('')}
-              </select>
+              <div class="flex items-center gap-2 bg-[#F8F2F0] px-3.5 py-1.5 rounded-full border border-white/80">
+                <span class="text-xs font-bold text-inkSoft">Bulan:</span>
+                <input id="kas-filter-bulan" type="month" value="${esc(selectedBulan)}" class="bg-white px-3 py-1 rounded-full text-xs font-extrabold text-[#4F46E5] border border-ink/10 outline-none focus:ring-2 focus:ring-indigo-300 cursor-pointer" />
+                ${selectedBulan ? `<button type="button" onclick="window._kasBulanFilter=''; navigateTo('kas', true)" class="text-[10px] font-bold text-muted hover:text-[#4F46E5] transition" title="Tampilkan Semua Bulan">Semua</button>` : ''}
+              </div>
               ${isAdmin() ? `<button onclick="window._openFormKas()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Catat Transaksi</button>` : ''}
             </div>
           </div>
@@ -2237,6 +2243,122 @@
       });
 
       if (!isAdmin()) list = list.filter(i => i.wargaId === currentUser.id || (i.namaWarga || '').toLowerCase() === (currentUser.nama || '').toLowerCase());
+      if (!isAdmin()) {
+        const pageTitleEl = document.getElementById('page-title');
+        if (pageTitleEl) pageTitleEl.textContent = 'Tagihan & Riwayat Iuran Saya';
+
+        const todayLabel = new Date().toLocaleDateString('id-ID', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
+        const defaultYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const selectedYm = window._iuranWargaYm || defaultYm;
+        const [selY, selM] = selectedYm.split('-');
+        const selectedBulanLabel = `${bulanIndo[Number(selM) - 1] || selM} ${selY}`;
+
+        const recBulan = list.find(i => (i.bulan || '').toLowerCase() === selectedBulanLabel.toLowerCase());
+        const isLunasBulan = recBulan && recBulan.status === 'Lunas';
+
+        const paidHistory = list
+          .filter(i => i.status === 'Lunas')
+          .sort((a, b) => (b.tanggalBayar || '').localeCompare(a.tanggalBayar || ''));
+        const totalTerbayarAll = paidHistory.reduce((acc, item) => acc + Number(item.nominal || 0), 0);
+
+        const meWarga = wargaList.find(w => w.id === currentUser.id) || {};
+        const namaDisplay = currentUser.nama || meWarga.namaLengkap || 'Warga';
+        const blokDisplay = currentUser.noRumah || meWarga.noRumah || '-';
+        const inisial = namaDisplay.trim().charAt(0).toUpperCase();
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-end -mt-2 mb-1">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-ink/10 text-xs font-semibold text-inkSoft shadow-sm">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#5B4BDB]"></i> ${esc(todayLabel)}
+            </span>
+          </div>
+
+          <div class="clay-card p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-full bg-gradient-to-br from-[#6366F1] to-[#4F46E5] text-white flex items-center justify-center text-2xl font-extrabold shadow-md shadow-indigo-500/25">
+                ${esc(inisial)}
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-ink leading-tight">${esc(namaDisplay)}</h3>
+                <p class="text-xs font-bold text-[#4F46E5] mt-0.5 flex items-center gap-1.5">
+                  <i data-lucide="home" class="w-3.5 h-3.5"></i> Blok Rumah: ${esc(blokDisplay)}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 bg-[#F8F2F0] px-4 py-2 rounded-[18px] border border-white/80">
+              <span class="text-xs font-bold text-inkSoft">Bulan:</span>
+              <input id="iuran-warga-month" type="month" value="${esc(selectedYm)}" class="bg-white px-3 py-1.5 rounded-[12px] text-xs font-extrabold text-[#4F46E5] border border-ink/10 outline-none focus:ring-2 focus:ring-indigo-300 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-[24px] p-6 text-white relative overflow-hidden shadow-lg ${isLunasBulan ? 'bg-gradient-to-br from-[#10B981] to-[#059669] shadow-emerald-500/25' : 'bg-gradient-to-br from-[#F43F5E] to-[#E11D48] shadow-rose-500/25'}">
+              <div class="relative z-10">
+                <p class="text-[11px] font-extrabold tracking-widest uppercase text-white/90">STATUS IURAN ${esc(selectedBulanLabel.toUpperCase())}</p>
+                <div class="flex items-center gap-3 mt-3">
+                  <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0 ${isLunasBulan ? 'text-[#059669]' : 'text-[#E11D48]'}">
+                    <i data-lucide="${isLunasBulan ? 'check' : 'x'}" class="w-5 h-5 stroke-[3]"></i>
+                  </div>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight font-display">${isLunasBulan ? 'LUNAS' : 'BELUM BAYAR'}</h2>
+                </div>
+              </div>
+              <i data-lucide="calendar-check" class="w-20 h-20 text-white/20 absolute -right-2 -bottom-2"></i>
+            </div>
+
+            <div class="rounded-[24px] p-6 text-white relative overflow-hidden bg-gradient-to-br from-[#4F46E5] to-[#2563EB] shadow-lg shadow-blue-500/25">
+              <div class="relative z-10">
+                <p class="text-[11px] font-extrabold tracking-widest uppercase text-white/90">TOTAL TERBAYAR KESELURUHAN</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 tracking-tight font-display">${fmtRp(totalTerbayarAll)}</h2>
+              </div>
+              <i data-lucide="wallet" class="w-20 h-20 text-white/20 absolute -right-2 -bottom-2"></i>
+            </div>
+          </div>
+
+          <div class="clay-card p-5 overflow-hidden space-y-4">
+            <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
+              <i data-lucide="history" class="w-4 h-4 text-[#4F46E5]"></i> Riwayat Pembayaran Saya
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[460px]">
+                <thead>
+                  <tr class="border-b border-ink/10 text-[11px] font-extrabold text-muted uppercase tracking-wider">
+                    <th class="py-3 px-3">TANGGAL</th>
+                    <th class="py-3 px-3">KETERANGAN</th>
+                    <th class="py-3 px-3 text-right">NOMINAL</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ink/5 text-xs">
+                  ${paidHistory.map(p => `
+                    <tr class="hover:bg-[#F8F2F0]/70 transition">
+                      <td class="py-3.5 px-3 text-muted whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5">
+                          <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#6366F1]"></i>
+                          ${esc(p.tanggalBayar || '-')}
+                        </span>
+                      </td>
+                      <td class="py-3.5 px-3 font-extrabold text-ink">Iuran Wajib Bulan ${esc((p.bulan || '').split(' ')[0] || p.bulan || '')}</td>
+                      <td class="py-3.5 px-3 font-extrabold text-[#059669] text-right whitespace-nowrap">${fmtRp(p.nominal)}</td>
+                    </tr>
+                  `).join('') || `<tr><td colspan="3" class="py-8 text-center text-xs text-muted">Belum ada riwayat pembayaran iuran.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        const monthInput = document.getElementById('iuran-warga-month');
+        if (monthInput) {
+          monthInput.onchange = (e) => {
+            if (e.target.value) {
+              window._iuranWargaYm = e.target.value;
+              navigateTo('iuran', true);
+            }
+          };
+        }
+        return;
+      }
       if (globalSearchQuery) list = list.filter(i => `${i.namaWarga} ${i.noRumah} ${i.bulan} ${i.status}`.toLowerCase().includes(globalSearchQuery));
 
       const allBulanIndoYear = bulanIndo.map(b => `${b} ${now.getFullYear()}`);
@@ -2247,6 +2369,14 @@
       const filteredIuran = iuranSearchQ
         ? byBulan.filter(i => `${i.namaWarga} ${i.noRumah} ${i.bulan} ${i.status}`.toLowerCase().includes(iuranSearchQ))
         : byBulan;
+
+      const selectedIuranYm = selectedIuranBulan
+        ? (() => {
+            const parts = selectedIuranBulan.split(' ');
+            const mIdx = bulanIndo.findIndex(b => b.toLowerCase() === (parts[0] || '').toLowerCase());
+            return (mIdx !== -1 && parts[1]) ? `${parts[1]}-${String(mIdx + 1).padStart(2, '0')}` : '';
+          })()
+        : '';
 
       const totalLunas = byBulan.filter(i => i.status === 'Lunas').length;
       const totalBelum = byBulan.filter(i => i.status !== 'Lunas').length;
@@ -2313,10 +2443,11 @@
                 <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input id="iuran-search" type="text" value="${esc(window._iuranSearchQ || '')}" placeholder="Cari nama atau rumah..." class="clay-input w-full pl-9 pr-3 py-2 text-xs" />
               </div>
-              <select id="iuran-filter-bulan" class="clay-input px-3.5 py-2 text-xs font-bold">
-                <option value="">Semua Bulan</option>
-                ${bulanIuranOptions.map(b => `<option value="${esc(b)}" ${selectedIuranBulan===b?'selected':''}>${esc(b)}</option>`).join('')}
-              </select>
+              <div class="flex items-center gap-2 bg-[#F8F2F0] px-3.5 py-1.5 rounded-full border border-white/80">
+                <span class="text-xs font-bold text-inkSoft">Bulan:</span>
+                <input id="iuran-filter-bulan" type="month" value="${esc(selectedIuranYm)}" class="bg-white px-3 py-1 rounded-full text-xs font-extrabold text-[#4F46E5] border border-ink/10 outline-none focus:ring-2 focus:ring-indigo-300 cursor-pointer" />
+                ${selectedIuranBulan ? `<button type="button" onclick="window._iuranBulanFilter=''; navigateTo('iuran', true)" class="text-[10px] font-bold text-muted hover:text-[#4F46E5] transition" title="Tampilkan Semua Bulan">Semua</button>` : ''}
+              </div>
               ${isAdmin() ? `<button onclick="window._openFormIuran()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5 shrink-0"><i data-lucide="plus" class="w-4 h-4"></i> Catat Iuran</button>` : ''}
             </div>
           </div>
@@ -2343,7 +2474,13 @@
       const selIuranBulan = document.getElementById('iuran-filter-bulan');
       if (selIuranBulan) {
         selIuranBulan.onchange = (e) => {
-          window._iuranBulanFilter = e.target.value;
+          const val = e.target.value;
+          if (!val) {
+            window._iuranBulanFilter = '';
+          } else {
+            const [y, m] = val.split('-');
+            window._iuranBulanFilter = `${bulanIndo[Number(m) - 1] || m} ${y}`;
+          }
           navigateTo('iuran', true);
         };
       }
@@ -2672,11 +2809,11 @@
       const wargaList = await dbGetAll('warga');
       openModal('Tambah Penabung Baru', `
         <form id="form-tabungan-baru" class="space-y-4 text-xs">
-          <div>
-            <label class="font-bold ml-2">Pilih Warga</label>
-            <select name="wargaId" required class="clay-input w-full px-3.5 py-2.5 mt-1">
-              ${wargaList.map(w => `<option value="${esc(w.id)}">${esc(w.namaLengkap)} (${esc(w.noRumah || '-')})</option>`).join('')}
-            </select>
+          <div class="relative">
+            <label class="font-bold ml-2">Cari &amp; Pilih Warga (Ketik inisial / nama)</label>
+            <input type="text" id="tabungan-warga-input" autocomplete="off" required placeholder="Ketik inisial huruf, nama, atau blok rumah..." class="clay-input w-full px-3.5 py-2.5 mt-1" />
+            <input type="hidden" id="tabungan-warga-id" name="wargaId" value="" />
+            <div id="tabungan-warga-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-[18px] shadow-xl border border-ink/10 max-h-48 overflow-y-auto"></div>
           </div>
           <div>
             <label class="font-bold ml-2">Setoran Awal (Rp)</label>
@@ -2692,11 +2829,54 @@
           </div>
         </form>
       `);
+
+      const inpWarga = document.getElementById('tabungan-warga-input');
+      const hiddenWargaId = document.getElementById('tabungan-warga-id');
+      const sugBox = document.getElementById('tabungan-warga-suggestions');
+
+      if (inpWarga && sugBox) {
+        inpWarga.oninput = (e) => {
+          const q = (e.target.value || '').toLowerCase().trim();
+          hiddenWargaId.value = '';
+          if (!q) {
+            sugBox.classList.add('hidden');
+            sugBox.innerHTML = '';
+            return;
+          }
+          const exact = wargaList.find(w => (w.namaLengkap || '').toLowerCase() === q);
+          if (exact) hiddenWargaId.value = exact.id;
+
+          const matches = wargaList.filter(w =>
+            `${w.namaLengkap || ''} ${w.noRumah || ''}`.toLowerCase().includes(q)
+          );
+          if (matches.length === 0) {
+            sugBox.innerHTML = '<div class="px-4 py-2.5 text-xs text-muted">Warga tidak ditemukan</div>';
+          } else {
+            sugBox.innerHTML = matches.map(w => `
+              <button type="button" data-id="${esc(w.id)}" data-nama="${esc(w.namaLengkap)}" data-rumah="${esc(w.noRumah || '-')}" class="w-full text-left px-4 py-2.5 hover:bg-[#EAE2FB]/60 transition border-b border-ink/5 last:border-0 flex items-center justify-between gap-2">
+                <span class="font-bold text-ink">${esc(w.namaLengkap)}</span>
+                <span class="text-[11px] text-muted">Blok ${esc(w.noRumah || '-')}</span>
+              </button>
+            `).join('');
+            sugBox.querySelectorAll('button[data-id]').forEach(btn => {
+              btn.onclick = () => {
+                hiddenWargaId.value = btn.dataset.id;
+                inpWarga.value = btn.dataset.nama;
+                sugBox.classList.add('hidden');
+              };
+            });
+          }
+          sugBox.classList.remove('hidden');
+        };
+      }
+
       document.getElementById('form-tabungan-baru').onsubmit = async (e) => {
         e.preventDefault();
         const fd = Object.fromEntries(new FormData(e.target).entries());
-        const w = wargaList.find(x => x.id === fd.wargaId);
-        if (!w) return;
+        const typedName = (inpWarga?.value || '').trim().toLowerCase();
+        const w = wargaList.find(x => x.id === fd.wargaId) ||
+                  wargaList.find(x => (x.namaLengkap || '').toLowerCase() === typedName);
+        if (!w) return showToast('Pilih warga dari daftar hasil pencarian terlebih dahulu!', 'error');
         const nominal = Number(fd.nominalAwal || 0);
         const today = new Date().toISOString().slice(0, 10);
         await dbAdd('tabungan_warga', {
@@ -2991,12 +3171,10 @@
             <h3 class="text-sm sm:text-base font-extrabold text-ink flex items-center gap-2">
               <i data-lucide="calendar-days" class="w-4 h-4 text-[#EA580C]"></i> Laporan Bulanan Kas Pinjaman
             </h3>
-            <div class="flex items-center gap-2 text-xs">
-              <span class="font-bold text-inkSoft">Pilih Bulan:</span>
-              <select id="pinjaman-filter-bulan" class="clay-input px-3.5 py-2 text-xs font-bold">
-                <option value="">Semua Bulan</option>
-                ${bulanOptions.map(ym => `<option value="${esc(ym)}" ${selectedBulan===ym?'selected':''}>${esc(formatBulanLabel(ym))}</option>`).join('')}
-              </select>
+            <div class="flex items-center gap-2 bg-[#F8F2F0] px-3.5 py-1.5 rounded-full border border-white/80">
+              <span class="text-xs font-bold text-inkSoft">Bulan:</span>
+              <input id="pinjaman-filter-bulan" type="month" value="${esc(selectedBulan)}" class="bg-white px-3 py-1 rounded-full text-xs font-extrabold text-[#4F46E5] border border-ink/10 outline-none focus:ring-2 focus:ring-indigo-300 cursor-pointer" />
+              ${selectedBulan ? `<button type="button" onclick="window._pinjamanBulanFilter=''; navigateTo('pinjaman', true)" class="text-[10px] font-bold text-muted hover:text-[#4F46E5] transition" title="Tampilkan Semua Bulan">Semua</button>` : ''}
             </div>
           </div>
 
