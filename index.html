@@ -220,10 +220,10 @@
 
     <!-- Custom Modal Container -->
     <div id="modal-overlay" class="fixed inset-0 bg-[#2D2638]/40 backdrop-blur-sm z-[999995] hidden items-center justify-center p-4">
-      <div id="modal-box" class="clay-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 relative">
+      <div id="modal-box" class="clay-card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 relative">
         <div class="flex items-center justify-between mb-4">
-          <h3 id="modal-title" class="text-lg font-extrabold text-ink">Judul Modal</h3>
-          <button onclick="closeModal()" class="w-9 h-9 rounded-full clay-btn-soft flex items-center justify-center">
+          <h3 id="modal-title" class="text-base sm:text-lg font-extrabold text-ink font-display">Detail</h3>
+          <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-full clay-btn-soft flex items-center justify-center text-muted hover:text-ink transition" title="Tutup">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
@@ -231,42 +231,37 @@
       </div>
     </div>
 
-    <!-- Print Area Container (Hidden except during print) -->
+    <!-- Print Area untuk Cetak Surat -->
     <div id="print-area" class="hidden"></div>
 
-    <!-- SCREEN 1: LOGIN PAGE -->
-    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 md:p-8">
-      <div class="clay-card w-full max-w-md p-7 md:p-8 relative overflow-hidden">
-        <!-- Decorative blobs -->
-        <div class="w-28 h-28 rounded-full bg-[#EAE2FB] absolute -top-10 -right-10 opacity-80"></div>
-        <div class="w-20 h-20 rounded-full bg-[#FDE2E0] absolute -bottom-8 -left-8 opacity-80"></div>
-
-        <div class="relative z-10 text-center mb-6">
-          <div class="w-16 h-16 mx-auto mb-3 rounded-[22px] clay-sidebar overflow-hidden flex items-center justify-center text-white p-1">
-            <img src="https://lh3.googleusercontent.com/d/1wKyoV-zibsYTg0ceIBZlVkZnA9ZkuJnE" alt="Logo SIM-RT 02" onerror="this.onerror=null; this.src='https://placehold.co/128x128/9A8AD9/FFFFFF?text=RT+02';" class="w-full h-full object-cover rounded-[18px]" />
+    <!-- SCREEN 1: LOGIN SCREEN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+      <div class="clay-card w-full max-w-md p-7 relative overflow-hidden">
+        <div class="text-center mb-6 relative z-10">
+          <div class="w-16 h-16 mx-auto mb-3 rounded-[22px] bg-gradient-to-br from-[#A697E3] to-[#7C6AC4] text-white flex items-center justify-center shadow-lg">
+            <i data-lucide="home" class="w-8 h-8"></i>
           </div>
           <h1 class="text-2xl font-extrabold text-ink font-display">SIM-RT 02 Digital</h1>
           <p class="text-sm text-muted mt-1">Sistem Informasi Manajemen Rukun Tetangga</p>
           <span id="mode-badge" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FFF2CC] text-[#7D631A]">
-            <span class="w-2 h-2 rounded-full bg-[#D9A31A]"></span>
-            Mode Demo / Preview
+            <span class="w-2 h-2 rounded-full bg-[#D9A726]"></span> Mode Demo / Preview
           </span>
         </div>
 
-        <!-- Tabs: Warga / Admin -->
-        <div class="relative z-10 grid grid-cols-2 gap-2 p-1.5 rounded-full bg-[#EFE8E6] mb-5">
-          <button id="tab-warga" onclick="switchLoginTab('warga')" class="py-2 rounded-full text-xs font-bold transition-all bg-white text-[#7C6AC4] shadow-sm">
-            Login Warga
+        <!-- Tab Login Warga / Admin -->
+        <div class="grid grid-cols-2 p-1 rounded-full bg-[#EFE8E6] mb-5 relative z-10">
+          <button type="button" id="tab-warga" onclick="switchLoginTab('warga')" class="py-2 rounded-full text-xs font-bold transition-all bg-white text-[#7C6AC4] shadow-sm">
+            Warga
           </button>
-          <button id="tab-admin" onclick="switchLoginTab('admin')" class="py-2 rounded-full text-xs font-bold transition-all text-muted">
-            Login Admin
+          <button type="button" id="tab-admin" onclick="switchLoginTab('admin')" class="py-2 rounded-full text-xs font-bold transition-all text-muted">
+            Pengurus RT
           </button>
         </div>
 
         <!-- Form Login Warga -->
         <form id="form-login-warga" class="relative z-10 space-y-4">
           <div>
-            <label class="block text-xs font-bold text-inkSoft mb-1.5 ml-2">Nama Warga / Username / No. Rumah</label>
+            <label class="block text-xs font-bold text-inkSoft mb-1.5 ml-2">Nama / Username / No. Rumah</label>
             <input type="text" id="warga-username" placeholder="Contoh: Budi Santoso" required class="clay-input w-full px-4 py-3 text-sm" />
           </div>
           <div>
@@ -566,6 +561,30 @@
       { id: 'iu_2', wargaId: 'warga_2', namaWarga: 'Siti Aminah', noRumah: 'A-02', bulan: 'Desember 2026', nominal: 50000, status: 'Belum', tanggalBayar: '', bendahara: 'Bendahara 1' }
     ];
 
+    SEED_DATA.tabungan_warga = [
+      {
+        id: 'tb_1',
+        wargaId: 'warga_1',
+        namaWarga: 'Budi Santoso',
+        noRumah: 'A-01',
+        saldo: 350000,
+        riwayat: [
+          { id: 'trb_1', tanggal: '2026-11-10', jenis: 'setor', nominal: 200000, keterangan: 'Setoran awal' },
+          { id: 'trb_2', tanggal: '2026-12-05', jenis: 'setor', nominal: 150000, keterangan: 'Setoran rutin Desember' }
+        ]
+      },
+      {
+        id: 'tb_2',
+        wargaId: 'warga_2',
+        namaWarga: 'Siti Aminah',
+        noRumah: 'A-02',
+        saldo: 150000,
+        riwayat: [
+          { id: 'trb_3', tanggal: '2026-12-01', jenis: 'setor', nominal: 150000, keterangan: 'Setoran tabungan RT' }
+        ]
+      }
+    ];
+
     SEED_DATA.mutasi_warga = [
       {
         id: 'mut_1',
@@ -693,6 +712,7 @@
       { id: 'warga', label: 'Data Warga', icon: 'users' },
       { id: 'kas', label: 'Kas RT', icon: 'wallet' },
       { id: 'iuran', label: 'Iuran Warga', icon: 'receipt' },
+      { id: 'tabungan', label: 'Tabungan', icon: 'piggy-bank' },
       { id: 'pinjaman', label: 'Pinjaman Warga', icon: 'hand-coins' },
       { id: 'notulen', label: 'Notulen Rapat', icon: 'clipboard-list' },
       { id: 'surat', label: 'Surat Menyurat', icon: 'file-text' },
@@ -705,17 +725,18 @@
     ];
 
     function renderNav() {
+      const visibleNav = isAdmin() ? NAV_ITEMS : NAV_ITEMS.filter(n => n.id !== 'warga');
       const dNav = document.getElementById('desktop-nav');
       const mNav = document.getElementById('mobile-nav');
       if (dNav) {
-        dNav.innerHTML = NAV_ITEMS.map(n => `
+        dNav.innerHTML = visibleNav.map(n => `
           <button onclick="navigateTo('${n.id}')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-xs font-bold transition-all ${currentPage===n.id ? 'clay-nav-active' : 'text-white/90 hover:bg-white/15'}">
             <i data-lucide="${n.icon}" class="w-4 h-4"></i> ${n.label}
           </button>
         `).join('');
       }
       if (mNav) {
-        mNav.innerHTML = NAV_ITEMS.map(n => `
+        mNav.innerHTML = visibleNav.map(n => `
           <button onclick="navigateTo('${n.id}')" class="flex items-center gap-1.5 px-3 py-2 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${currentPage===n.id ? 'clay-btn-primary' : 'text-inkSoft'}">
             <i data-lucide="${n.icon}" class="w-3.5 h-3.5"></i> ${n.label}
           </button>
@@ -724,6 +745,9 @@
     }
 
     window.navigateTo = async function(page, silent = false) {
+      if (page === 'warga' && !isAdmin()) {
+        page = 'dashboard';
+      }
       currentPage = page;
       renderNav();
       const searchWrapper = document.getElementById('global-search-wrapper');
@@ -741,6 +765,7 @@
       else if (page === 'warga') await renderWarga(container);
       else if (page === 'kas') await renderKas(container);
       else if (page === 'iuran') await renderIuran(container);
+      else if (page === 'tabungan') await renderTabungan(container);
       else if (page === 'pinjaman') await renderPinjaman(container);
       else if (page === 'notulen') await renderNotulen(container);
       else if (page === 'surat') await renderSurat(container);
@@ -755,62 +780,145 @@
 
     async function renderNotulen(container) {
       let list = await dbGetAll('notulen_rapat');
-      if (globalSearchQuery) list = list.filter(n => `${n.judul} ${n.tempat} ${n.pimpinan} ${n.isi}`.toLowerCase().includes(globalSearchQuery));
+      if (globalSearchQuery) list = list.filter(n => `${n.judul || ''} ${n.agenda || ''} ${n.notulis || ''} ${n.tempat || ''} ${n.pimpinan || ''} ${n.isi || ''}`.toLowerCase().includes(globalSearchQuery));
+
+      const todayLabel = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
 
       container.innerHTML = `
-        <div class="clay-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-end -mt-2 mb-1">
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-ink/10 text-xs font-semibold text-inkSoft shadow-sm">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#5B4BDB]"></i> ${esc(todayLabel)}
+          </span>
+        </div>
+
+        <div class="clay-card p-5 overflow-hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
-                <i data-lucide="clipboard-list" class="w-4 h-4 text-[#7C6AC4]"></i> Notulen Rapat
-              </h3>
-              <p class="text-[11px] text-muted">Arsip catatan dan hasil rapat lingkungan RT 02</p>
-            </div>
-            ${isAdmin() ? `<button onclick="window._openFormNotulen()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Notulen</button>` : ''}
+            <h3 class="text-base sm:text-lg font-extrabold text-ink flex items-center gap-2">
+              <i data-lucide="book-open" class="w-5 h-5 text-[#4F46E5]"></i> Daftar Catatan Rapat
+            </h3>
+            ${isAdmin() ? `
+              <button onclick="window._openFormNotulen()" class="px-4 py-2.5 rounded-[14px] bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-extrabold shadow-md shadow-indigo-500/25 flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Buat Notulen
+              </button>
+            ` : ''}
           </div>
-          <div class="space-y-3">
-            ${list.map(n => `
-              <div class="p-4 rounded-[20px] bg-[#F8F2F0] flex items-start justify-between gap-3 text-xs">
-                <div class="space-y-1">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EAE2FB] text-[#5B4D96]">${esc(n.tanggal || '-')}</span>
-                    <span class="text-[10px] font-bold text-inkSoft">${esc(n.tempat || '-')}</span>
-                    ${n.pimpinan ? `<span class="text-[10px] text-muted">• Pimpinan: ${esc(n.pimpinan)}</span>` : ''}
-                    ${n.jumlahHadirin !== undefined && n.jumlahHadirin !== '' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E3F5EA] text-[#226B44]">• Hadir: ${Number(n.jumlahHadirin || 0)} orang</span>` : ''}
-                  </div>
-                  <p class="font-extrabold text-ink text-sm">${esc(n.judul)}</p>
-                  <p class="text-muted leading-relaxed">${esc(n.isi)}</p>
-                </div>
-                ${isAdmin() ? `
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="window._openFormNotulen('${n.id}')" class="p-1.5 rounded-full bg-[#EAE2FB] text-[#5B4D96] hover:brightness-95 transition" title="Edit Notulen"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
-                    <button onclick="window._delNotulen('${n.id}')" class="p-1.5 rounded-full bg-[#FDE2E0] text-[#8F4A45] hover:brightness-95 transition" title="Hapus Notulen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                  </div>
-                ` : ''}
-              </div>
-            `).join('') || `<p class="text-xs text-muted text-center py-6">Belum ada notulen rapat.</p>`}
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="border-y border-ink/10 text-[11px] font-extrabold text-muted uppercase tracking-wider">
+                  <th class="py-3 px-3">TGL &amp; JUDUL RAPAT</th>
+                  <th class="py-3 px-3">AGENDA UTAMA</th>
+                  <th class="py-3 px-3 text-center">HADIRIN</th>
+                  <th class="py-3 px-3 text-right">AKSI</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-ink/5 text-xs">
+                ${list.map(n => `
+                  <tr class="hover:bg-[#F8F2F0]/70 transition">
+                    <td class="py-4 px-3 align-top">
+                      <p class="font-extrabold text-ink text-sm leading-snug">${esc(n.judul || '-')}</p>
+                      <p class="text-[11px] font-semibold text-[#4F46E5] mt-1 inline-flex items-center gap-1">
+                        <i data-lucide="calendar" class="w-3 h-3"></i> ${esc(n.tanggal || '-')}
+                      </p>
+                    </td>
+                    <td class="py-4 px-3 align-top">
+                      <p class="text-inkSoft font-medium leading-snug">${esc(n.agenda || n.isi || '-')}</p>
+                      <p class="text-[11px] text-muted mt-1 inline-flex items-center gap-1">
+                        <i data-lucide="pencil" class="w-3 h-3"></i> Notulis: ${esc(n.notulis || n.pimpinan || 'Sekretaris')}
+                      </p>
+                    </td>
+                    <td class="py-4 px-3 align-top text-center">
+                      <span class="inline-flex items-center justify-center min-w-[38px] px-2.5 py-1.5 rounded-[12px] bg-[#EEF2FF] text-[#4338CA] font-extrabold text-sm">
+                        ${Number(n.jumlahHadirin || 0)}
+                      </span>
+                    </td>
+                    <td class="py-4 px-3 align-top text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
+                        <button type="button" onclick="window._bacaNotulen('${n.id}')" class="px-3 py-1.5 rounded-[10px] bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] font-bold inline-flex items-center gap-1.5 transition" title="Baca Notulen">
+                          <i data-lucide="book-open" class="w-3.5 h-3.5 text-[#4F46E5]"></i> Baca
+                        </button>
+                        ${isAdmin() ? `
+                          <button type="button" onclick="window._openFormNotulen('${n.id}')" class="w-8 h-8 rounded-[10px] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center transition" title="Edit Notulen">
+                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                          <button type="button" onclick="window._delNotulen('${n.id}')" class="w-8 h-8 rounded-[10px] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center transition" title="Hapus Notulen">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        ` : ''}
+                      </div>
+                    </td>
+                  </tr>
+                `).join('') || `<tr><td colspan="4" class="py-8 text-center text-xs text-muted">Belum ada catatan notulen rapat.</td></tr>`}
+              </tbody>
+            </table>
           </div>
         </div>
       `;
     }
 
+    window._bacaNotulen = async (id) => {
+      const list = await dbGetAll('notulen_rapat');
+      const n = list.find(x => x.id === id);
+      if (!n) return showToast('Notulen tidak ditemukan', 'error');
+      openModal(n.judul || 'Detail Notulen Rapat', `
+        <div class="space-y-4 text-xs">
+          <div class="grid grid-cols-2 gap-3 p-3.5 rounded-[18px] bg-[#F8F2F0]">
+            <div>
+              <p class="text-[10px] font-bold text-muted uppercase">Tanggal</p>
+              <p class="font-extrabold text-ink mt-0.5">${esc(n.tanggal || '-')}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-muted uppercase">Tempat</p>
+              <p class="font-extrabold text-ink mt-0.5">${esc(n.tempat || 'Balai Warga RT 02')}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-muted uppercase">Notulis / Pimpinan</p>
+              <p class="font-extrabold text-ink mt-0.5">${esc(n.notulis || n.pimpinan || 'Sekretaris')}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-muted uppercase">Jumlah Hadirin</p>
+              <p class="font-extrabold text-[#4338CA] mt-0.5">${Number(n.jumlahHadirin || 0)} Orang</p>
+            </div>
+          </div>
+          ${n.agenda ? `
+            <div>
+              <p class="text-[11px] font-extrabold text-inkSoft mb-1">Agenda Utama</p>
+              <p class="p-3 rounded-[16px] bg-[#EEF2FF]/70 text-ink font-semibold">${esc(n.agenda)}</p>
+            </div>
+          ` : ''}
+          <div>
+            <p class="text-[11px] font-extrabold text-inkSoft mb-1">Hasil / Isi Notulen</p>
+            <div class="p-3.5 rounded-[16px] bg-white border border-ink/5 text-inkSoft leading-relaxed whitespace-pre-line">${esc(n.isi || '-')}</div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            ${isAdmin() ? `<button type="button" onclick="window._openFormNotulen('${n.id}')" class="clay-btn-primary px-4 py-2 font-bold inline-flex items-center gap-1.5"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit Notulen</button>` : ''}
+            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Tutup</button>
+          </div>
+        </div>
+      `);
+    };
+
     window._openFormNotulen = async (id = null) => {
       const today = new Date().toISOString().slice(0, 10);
-      let item = { judul: '', tanggal: today, tempat: 'Balai Warga RT 02', pimpinan: '', jumlahHadirin: '', isi: '' };
+      let item = { judul: '', agenda: '', notulis: 'Sekretaris', tanggal: today, tempat: 'Balai Warga RT 02', pimpinan: '', jumlahHadirin: '', isi: '' };
       if (id) {
         const list = await dbGetAll('notulen_rapat');
         item = list.find(x => x.id === id) || item;
       }
-      openModal(id ? 'Edit Notulen Rapat' : 'Tambah Notulen Rapat', `
+      openModal(id ? 'Edit Notulen Rapat' : 'Buat Notulen Rapat', `
         <form id="form-notulen" class="space-y-3 text-xs">
-          <div><label class="font-bold ml-2">Judul Rapat</label><input name="judul" value="${esc(item.judul || '')}" required placeholder="Contoh: Rapat Persiapan 17 Agustus" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
+          <div><label class="font-bold ml-2">Judul Rapat</label><input name="judul" value="${esc(item.judul || '')}" required placeholder="Contoh: Rapat Rutin Pengurus RT" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
+          <div><label class="font-bold ml-2">Agenda Utama</label><input name="agenda" value="${esc(item.agenda || '')}" placeholder="Contoh: Laporan Keuangan & Keamanan" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label class="font-bold ml-2">Tanggal Rapat</label><input type="date" name="tanggal" value="${esc(item.tanggal || today)}" required class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
             <div><label class="font-bold ml-2">Tempat</label><input name="tempat" value="${esc(item.tempat || '')}" placeholder="Balai Warga RT 02" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-bold ml-2">Pimpinan Rapat</label><input name="pimpinan" value="${esc(item.pimpinan || '')}" placeholder="Contoh: Bpk. Hendra Wijaya" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
-            <div><label class="font-bold ml-2">Jumlah Hadirin (Orang)</label><input type="number" name="jumlahHadirin" min="0" value="${esc(item.jumlahHadirin ?? '')}" placeholder="Contoh: 25" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
+            <div><label class="font-bold ml-2">Notulis</label><input name="notulis" value="${esc(item.notulis || 'Sekretaris')}" placeholder="Contoh: Sekretaris" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
+            <div><label class="font-bold ml-2">Jumlah Hadirin (Orang)</label><input type="number" name="jumlahHadirin" min="0" value="${esc(item.jumlahHadirin ?? '')}" placeholder="Contoh: 12" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
           </div>
           <div><label class="font-bold ml-2">Isi / Hasil Notulen</label><textarea name="isi" rows="4" required placeholder="Tulis ringkasan pembahasan dan hasil rapat..." class="clay-textarea w-full px-3.5 py-2.5 mt-1">${esc(item.isi || '')}</textarea></div>
           <div class="flex justify-end gap-2 pt-2">
@@ -1887,7 +1995,15 @@
     };
 
     async function renderKas(container) {
-      let list = await dbGetAll('kas_transaksi');
+      let [list, cfgList] = await Promise.all([
+        dbGetAll('kas_transaksi'),
+        dbGetAll('pengaturan_rt')
+      ]);
+      const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
+      const namaB1 = cfg.namaBendahara1 || 'Bendahara 1';
+      const namaB2 = cfg.namaBendahara2 || 'Bendahara 2';
+      const labelBendahara = (b) => b === 'Bendahara 2' ? namaB2 : namaB1;
+
       const saldo = (b) => list.filter(k => k.bendahara === b).reduce((acc, k) => acc + (k.jenis === 'masuk' ? Number(k.nominal) : -Number(k.nominal)), 0);
       const saldoB1 = saldo('Bendahara 1');
       const saldoB2 = saldo('Bendahara 2');
@@ -1918,31 +2034,16 @@
           <div class="grid grid-cols-2 border-t border-white/25 bg-white/10 backdrop-blur-sm">
             <div class="p-4 sm:p-5 text-center border-r border-white/25">
               <p class="text-[11px] sm:text-xs text-white/85 flex items-center justify-center gap-1.5">
-                <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Dipegang Bendahara 1
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Dipegang ${esc(namaB1)}
               </p>
               <p class="text-base sm:text-xl font-extrabold mt-1">${fmtRpSigned(saldoB1)}</p>
             </div>
             <div class="p-4 sm:p-5 text-center">
               <p class="text-[11px] sm:text-xs text-white/85 flex items-center justify-center gap-1.5">
-                <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Dipegang Bendahara 2
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Dipegang ${esc(namaB2)}
               </p>
               <p class="text-base sm:text-xl font-extrabold mt-1">${fmtRpSigned(saldoB2)}</p>
             </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="clay-kpi p-4 bg-[#E3F5EA]">
-            <p class="text-[11px] font-bold text-[#226B44]">Pemasukan ${selectedBulan ? formatBulanLabel(selectedBulan) : '(Semua Bulan)'}</p>
-            <h3 class="text-lg font-extrabold text-ink mt-1">${fmtRp(totalMasukBulan)}</h3>
-          </div>
-          <div class="clay-kpi p-4 bg-[#FDE2E0]">
-            <p class="text-[11px] font-bold text-[#8F4A45]">Pengeluaran ${selectedBulan ? formatBulanLabel(selectedBulan) : '(Semua Bulan)'}</p>
-            <h3 class="text-lg font-extrabold text-ink mt-1">${fmtRp(totalKeluarBulan)}</h3>
-          </div>
-          <div class="clay-kpi p-4 bg-[#EAE2FB]">
-            <p class="text-[11px] font-bold text-[#5B4D96]">Selisih Kas ${selectedBulan ? formatBulanLabel(selectedBulan) : '(Semua Bulan)'}</p>
-            <h3 class="text-lg font-extrabold text-ink mt-1">${fmtRpSigned(selisihBulan)}</h3>
           </div>
         </div>
 
@@ -1988,7 +2089,7 @@
                     </td>
                     <td class="py-3.5 px-3 whitespace-nowrap">
                       <span class="px-2.5 py-1 rounded-full ${k.bendahara==='Bendahara 1' ? 'bg-[#EAE2FB] text-[#5B4D96]' : 'bg-[#FFF2CC] text-[#7D631A]'} text-[10px] font-bold">
-                        ${esc(k.bendahara)}
+                        ${esc(labelBendahara(k.bendahara))}
                       </span>
                     </td>
                     <td class="py-3.5 px-3 text-right whitespace-nowrap">
@@ -2015,6 +2116,92 @@
         };
       }
     }
+
+    window._openFormKas = async (id = null) => {
+      const today = new Date().toISOString().slice(0, 10);
+      const cfgList = await dbGetAll('pengaturan_rt');
+      const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
+      const namaB1 = cfg.namaBendahara1 || 'Bendahara 1';
+      const namaB2 = cfg.namaBendahara2 || 'Bendahara 2';
+      let item = {
+        bendahara: 'Bendahara 1',
+        tanggal: today,
+        jenis: 'masuk',
+        kategori: '',
+        nominal: '',
+        keterangan: '',
+        dicatatOleh: namaB1 || currentUser?.nama || 'Admin'
+      };
+      if (id) {
+        const list = await dbGetAll('kas_transaksi');
+        item = list.find(x => x.id === id) || item;
+      }
+      openModal(id ? 'Edit Transaksi Kas' : 'Catat Transaksi Kas', `
+        <form id="form-kas" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold ml-2">Tanggal</label>
+              <input type="date" name="tanggal" value="${esc(item.tanggal || today)}" required class="clay-input w-full px-3.5 py-2.5 mt-1"/>
+            </div>
+            <div>
+              <label class="font-bold ml-2">Pemegang Kas</label>
+              <select name="bendahara" class="clay-input w-full px-3.5 py-2.5 mt-1">
+                <option value="Bendahara 1" ${item.bendahara==='Bendahara 1'?'selected':''}>${esc(namaB1)}</option>
+                <option value="Bendahara 2" ${item.bendahara==='Bendahara 2'?'selected':''}>${esc(namaB2)}</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold ml-2">Jenis Transaksi</label>
+              <select name="jenis" class="clay-input w-full px-3.5 py-2.5 mt-1">
+                <option value="masuk" ${item.jenis==='masuk'?'selected':''}>Pemasukan (+)</option>
+                <option value="keluar" ${item.jenis==='keluar'?'selected':''}>Pengeluaran (-)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold ml-2">Nominal (Rp)</label>
+              <input type="number" name="nominal" value="${esc(item.nominal ?? '')}" min="1" required placeholder="Contoh: 150000" class="clay-input w-full px-3.5 py-2.5 mt-1 font-extrabold"/>
+            </div>
+          </div>
+          <div>
+            <label class="font-bold ml-2">Kategori</label>
+            <input name="kategori" value="${esc(item.kategori || '')}" required placeholder="Contoh: Iuran Bulanan / Kebersihan / Kas Sosial" class="clay-input w-full px-3.5 py-2.5 mt-1"/>
+          </div>
+          <div>
+            <label class="font-bold ml-2">Keterangan</label>
+            <textarea name="keterangan" rows="2" placeholder="Detail transaksi..." class="clay-textarea w-full px-3.5 py-2.5 mt-1">${esc(item.keterangan || '')}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
+            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('form-kas').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        fd.nominal = Number(fd.nominal || 0);
+        if (fd.nominal <= 0) return showToast('Nominal harus lebih dari 0', 'error');
+        fd.dicatatOleh = fd.bendahara === 'Bendahara 2' ? (cfg.namaBendahara2 || 'Bendahara 2') : (cfg.namaBendahara1 || 'Bendahara 1');
+        if (id) {
+          await dbUpdate('kas_transaksi', id, fd);
+          showToast('Transaksi kas berhasil diperbarui!');
+        } else {
+          await dbAdd('kas_transaksi', fd);
+          showToast('Transaksi kas berhasil dicatat!');
+        }
+        closeModal();
+        navigateTo('kas', true);
+      };
+    };
+
+    window._delKas = async (id) => {
+      await dbDelete('kas_transaksi', id);
+      showToast('Transaksi kas dihapus', 'info');
+      navigateTo('kas', true);
+    };
+
     async function renderIuran(container) {
       let [list, cfgList] = await Promise.all([dbGetAll('iuran_warga'), dbGetAll('pengaturan_rt')]);
       const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
@@ -2023,11 +2210,47 @@
 
       const bulanIuranOptions = [...new Set(list.map(i => i.bulan).filter(Boolean))];
       const selectedIuranBulan = window._iuranBulanFilter || '';
-      const filteredIuran = selectedIuranBulan ? list.filter(i => i.bulan === selectedIuranBulan) : list;
+      const iuranSearchQ = (window._iuranSearchQ || '').toLowerCase().trim();
+      const byBulan = selectedIuranBulan ? list.filter(i => i.bulan === selectedIuranBulan) : list;
+      const filteredIuran = iuranSearchQ
+        ? byBulan.filter(i => `${i.namaWarga} ${i.noRumah} ${i.bulan} ${i.status}`.toLowerCase().includes(iuranSearchQ))
+        : byBulan;
 
-      const totalLunas = filteredIuran.filter(i => i.status === 'Lunas').length;
-      const totalBelum = filteredIuran.filter(i => i.status !== 'Lunas').length;
-      const totalTerkumpul = filteredIuran.filter(i => i.status === 'Lunas').reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const totalLunas = byBulan.filter(i => i.status === 'Lunas').length;
+      const totalBelum = byBulan.filter(i => i.status !== 'Lunas').length;
+      const totalTerkumpul = byBulan.filter(i => i.status === 'Lunas').reduce((a, b) => a + Number(b.nominal || 0), 0);
+
+      const buildIuranRows = (items) => items.map(i => `
+                  <tr class="hover:bg-[#F8F2F0]/80 transition">
+                    <td class="py-3.5 px-3">
+                      ${isAdmin() ? `
+                        <button type="button" onclick="window._openBayarIuran('${i.id}')" class="text-left group cursor-pointer" title="Klik untuk bayar / kelola iuran warga">
+                          <p class="font-extrabold text-ink group-hover:text-[#7C6AC4] transition underline-offset-2 group-hover:underline">${esc(i.namaWarga)}</p>
+                          <p class="text-[11px] text-muted">Rumah ${esc(i.noRumah || '-')}</p>
+                        </button>
+                      ` : `
+                        <p class="font-extrabold text-ink">${esc(i.namaWarga)}</p>
+                        <p class="text-[11px] text-muted">Rumah ${esc(i.noRumah || '-')}</p>
+                      `}
+                    </td>
+                    <td class="py-3.5 px-3 text-inkSoft">${esc(i.bulan)}</td>
+                    <td class="py-3.5 px-3 font-extrabold text-ink whitespace-nowrap">${fmtRp(i.nominal)}</td>
+                    <td class="py-3.5 px-3 whitespace-nowrap">
+                      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${i.status==='Lunas' ? 'bg-[#E3F5EA] text-[#226B44]' : 'bg-[#FDE2E0] text-[#8F4A45]'}">${esc(i.status)}</span>
+                    </td>
+                    <td class="py-3.5 px-3 text-muted whitespace-nowrap">${esc(i.tanggalBayar || '-')}</td>
+                    ${isAdmin() ? `
+                    <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
+                        ${i.status !== 'Lunas' ? `<button onclick="window._openBayarIuran('${i.id}')" class="clay-btn-primary px-3 py-1.5 text-[10px] font-bold inline-flex items-center gap-1"><i data-lucide="credit-card" class="w-3 h-3"></i> Bayar</button>` : ''}
+                        <button onclick="window._toggleStatusIuran('${i.id}', '${i.status}')" class="clay-btn-soft px-2.5 py-1 text-[10px] font-bold">${i.status==='Lunas' ? 'Set Belum' : 'Tandai Lunas'}</button>
+                        <button onclick="window._openFormIuran('${i.id}')" class="p-1.5 rounded-full bg-[#EAE2FB] text-[#5B4D96]" title="Edit"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="window._delIuran('${i.id}')" class="p-1.5 rounded-full bg-[#FDE2E0] text-[#8F4A45]" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </td>
+                    ` : ''}
+                  </tr>
+                `).join('') || `<tr><td colspan="${isAdmin() ? 6 : 5}" class="py-8 text-center text-xs text-muted">Belum ada data iuran warga yang sesuai.</td></tr>`;
 
       container.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -2053,12 +2276,16 @@
               </h3>
               <p class="text-[11px] text-muted">Nominal default: <b>${fmtRp(cfg.nominalIuranDefault)}</b> / bulan</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <div class="relative flex-1 sm:w-52">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="iuran-search" type="text" value="${esc(window._iuranSearchQ || '')}" placeholder="Cari nama atau rumah..." class="clay-input w-full pl-9 pr-3 py-2 text-xs" />
+              </div>
               <select id="iuran-filter-bulan" class="clay-input px-3.5 py-2 text-xs font-bold">
                 <option value="">Semua Bulan</option>
                 ${bulanIuranOptions.map(b => `<option value="${esc(b)}" ${selectedIuranBulan===b?'selected':''}>${esc(b)}</option>`).join('')}
               </select>
-              ${isAdmin() ? `<button onclick="window._openFormIuran()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Catat Iuran</button>` : ''}
+              ${isAdmin() ? `<button onclick="window._openFormIuran()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5 shrink-0"><i data-lucide="plus" class="w-4 h-4"></i> Catat Iuran</button>` : ''}
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -2070,41 +2297,11 @@
                   <th class="py-3 px-3">Nominal</th>
                   <th class="py-3 px-3">Status</th>
                   <th class="py-3 px-3">Tgl Bayar</th>
-                  <th class="py-3 px-3 text-right">Aksi</th>
+                  ${isAdmin() ? '<th class="py-3 px-3 text-right">Aksi</th>' : ''}
                 </tr>
               </thead>
-              <tbody class="divide-y divide-ink/5 text-xs">
-                ${filteredIuran.map(i => `
-                  <tr class="hover:bg-[#F8F2F0]/80 transition">
-                    <td class="py-3.5 px-3">
-                      ${isAdmin() ? `
-                        <button type="button" onclick="window._openBayarIuran('${i.id}')" class="text-left group cursor-pointer" title="Klik untuk bayar / kelola iuran warga">
-                          <p class="font-extrabold text-ink group-hover:text-[#7C6AC4] transition underline-offset-2 group-hover:underline">${esc(i.namaWarga)}</p>
-                          <p class="text-[11px] text-muted">Rumah ${esc(i.noRumah || '-')}</p>
-                        </button>
-                      ` : `
-                        <p class="font-extrabold text-ink">${esc(i.namaWarga)}</p>
-                        <p class="text-[11px] text-muted">Rumah ${esc(i.noRumah || '-')}</p>
-                      `}
-                    </td>
-                    <td class="py-3.5 px-3 text-inkSoft">${esc(i.bulan)}</td>
-                    <td class="py-3.5 px-3 font-extrabold text-ink whitespace-nowrap">${fmtRp(i.nominal)}</td>
-                    <td class="py-3.5 px-3 whitespace-nowrap">
-                      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${i.status==='Lunas' ? 'bg-[#E3F5EA] text-[#226B44]' : 'bg-[#FDE2E0] text-[#8F4A45]'}">${esc(i.status)}</span>
-                    </td>
-                    <td class="py-3.5 px-3 text-muted whitespace-nowrap">${esc(i.tanggalBayar || '-')}</td>
-                    <td class="py-3.5 px-3 text-right whitespace-nowrap">
-                      <div class="inline-flex items-center gap-1.5">
-                        ${i.status !== 'Lunas' ? `<button onclick="window._openBayarIuran('${i.id}')" class="clay-btn-primary px-3 py-1.5 text-[10px] font-bold inline-flex items-center gap-1"><i data-lucide="credit-card" class="w-3 h-3"></i> Bayar</button>` : ''}
-                        ${isAdmin() ? `
-                          <button onclick="window._toggleStatusIuran('${i.id}', '${i.status}')" class="clay-btn-soft px-2.5 py-1 text-[10px] font-bold">${i.status==='Lunas' ? 'Set Belum' : 'Tandai Lunas'}</button>
-                          <button onclick="window._openFormIuran('${i.id}')" class="p-1.5 rounded-full bg-[#EAE2FB] text-[#5B4D96]" title="Edit"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
-                          <button onclick="window._delIuran('${i.id}')" class="p-1.5 rounded-full bg-[#FDE2E0] text-[#8F4A45]" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                        ` : (i.status === 'Lunas' ? '<span class="text-[#226B44] font-bold text-[10px] inline-flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Lunas</span>' : '')}
-                      </div>
-                    </td>
-                  </tr>
-                `).join('') || `<tr><td colspan="6" class="py-8 text-center text-xs text-muted">Belum ada data iuran warga pada bulan ini.</td></tr>`}
+              <tbody id="iuran-tbody" class="divide-y divide-ink/5 text-xs">
+                ${buildIuranRows(filteredIuran)}
               </tbody>
             </table>
           </div>
@@ -2118,112 +2315,183 @@
           navigateTo('iuran', true);
         };
       }
+
+      const searchIuranEl = document.getElementById('iuran-search');
+      if (searchIuranEl) {
+        searchIuranEl.oninput = (e) => {
+          window._iuranSearchQ = e.target.value;
+          const q = (e.target.value || '').toLowerCase().trim();
+          const next = byBulan.filter(i => !q || `${i.namaWarga} ${i.noRumah} ${i.bulan} ${i.status}`.toLowerCase().includes(q));
+          const tbody = document.getElementById('iuran-tbody');
+          if (tbody) {
+            tbody.innerHTML = buildIuranRows(next);
+            lucide.createIcons();
+          }
+        };
+      }
     }
 
     window._openBayarIuran = async (id) => {
-      const list = await dbGetAll('iuran_warga');
+      const [list, cfgList] = await Promise.all([dbGetAll('iuran_warga'), dbGetAll('pengaturan_rt')]);
+      const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
       const item = list.find(x => x.id === id);
       if (!item) return showToast('Data iuran tidak ditemukan', 'error');
       const today = new Date().toISOString().slice(0, 10);
-      const nominalDefault = Number(item.nominal || 0);
-      const keteranganDefault = item.keterangan || `Iuran Bulanan ${item.bulan || ''}`.trim();
+      const nominalDefault = Number(cfg.nominalIuranDefault || item.nominal || 50000);
+      const namaB1 = cfg.namaBendahara1 || 'Bendahara 1';
+      const namaB2 = cfg.namaBendahara2 || 'Bendahara 2';
 
-      openModal('Bayar Iuran Cepat', `
-        <form id="form-bayar-iuran" class="space-y-4 text-xs">
-          <div class="p-3 rounded-[18px] bg-[#E3F5EA]/70 border border-[#A8D5BA]/60 flex items-center gap-2 text-[#166534]">
-            <i data-lucide="zap" class="w-4 h-4 shrink-0"></i>
-            <span class="font-extrabold">Pencatatan cepat iuran / angsuran warga</span>
+      openModal(`Bayar Iuran - ${item.namaWarga}`, `
+        <form id="form-bayar-iuran" class="space-y-3 text-xs">
+          <div class="p-3 rounded-[16px] bg-[#F8F2F0] space-y-1">
+            <div class="flex justify-between"><span class="text-muted">Warga</span><span class="font-extrabold text-ink">${esc(item.namaWarga)} (Rumah ${esc(item.noRumah || '-')})</span></div>
+            <div class="flex justify-between"><span class="text-muted">Bulan Tagihan</span><span class="font-bold text-inkSoft">${esc(item.bulan)}</span></div>
+            <div class="flex justify-between"><span class="text-muted">Nominal Default RT</span><span class="font-extrabold text-[#7C6AC4]">${fmtRp(nominalDefault)}</span></div>
           </div>
-
-          <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Tanggal Bayar <span class="text-[#B0413E]">*</span></label>
-            <input type="date" name="tanggalBayar" value="${esc(item.tanggalBayar || today)}" required class="clay-input w-full px-4 py-2.5 text-xs font-medium" />
-          </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold text-inkSoft mb-1.5 ml-2">Nama Valid</label>
-              <input type="text" value="${esc(item.namaWarga)}" readonly class="clay-input w-full px-4 py-2.5 text-xs text-muted bg-[#EFE8E6]/80 cursor-not-allowed" />
+              <label class="font-bold ml-2">Nominal Bayar (Rp)</label>
+              <input type="number" name="nominal" value="${nominalDefault}" min="1" required class="clay-input w-full px-3.5 py-2.5 mt-1 font-extrabold"/>
             </div>
             <div>
-              <label class="block font-bold text-inkSoft mb-1.5 ml-2">Blok Rumah</label>
-              <input type="text" value="${esc(item.noRumah || '-')}" readonly class="clay-input w-full px-4 py-2.5 text-xs text-muted bg-[#EFE8E6]/80 cursor-not-allowed" />
+              <label class="font-bold ml-2">Tanggal Bayar</label>
+              <input type="date" name="tanggalBayar" value="${esc(item.tanggalBayar || today)}" required class="clay-input w-full px-3.5 py-2.5 mt-1"/>
             </div>
           </div>
-
           <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Nominal Angsuran (Rp) <span class="text-[#B0413E]">*</span></label>
-            <input type="number" name="nominal" value="${nominalDefault}" min="1" required class="clay-input w-full px-4 py-2.5 text-sm font-extrabold text-ink" />
-            <p class="text-[10px] text-muted mt-1 ml-2">*Nominal baku ${nominalDefault.toLocaleString('id-ID')}, silakan ubah jika jumlahnya berbeda.</p>
+            <label class="font-bold ml-2">Diterima Oleh</label>
+            <select name="bendahara" class="clay-input w-full px-3.5 py-2.5 mt-1">
+              <option value="Bendahara 1" ${item.bendahara==='Bendahara 1'?'selected':''}>${esc(namaB1)}</option>
+              <option value="Bendahara 2" ${item.bendahara==='Bendahara 2'?'selected':''}>${esc(namaB2)}</option>
+            </select>
           </div>
-
-          <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Keterangan / Pembayaran Bulan</label>
-            <textarea name="keterangan" rows="2" placeholder="Contoh: Iuran Bulanan Desember 2026" class="clay-textarea w-full px-4 py-2.5 text-xs">${esc(keteranganDefault)}</textarea>
-          </div>
-
-          <div class="flex flex-wrap justify-end items-center gap-2 pt-3 border-t border-ink/10">
+          <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
-            ${item.status === 'Lunas' ? `
-              <button type="button" onclick="window._batalBayarIuran('${item.id}')" class="px-4 py-2 rounded-full bg-[#FDE2E0] text-[#8F4A45] font-bold inline-flex items-center gap-1.5 hover:brightness-95 transition">
-                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Batal Bayar
-              </button>
-            ` : ''}
-            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold inline-flex items-center gap-1.5">
-              <i data-lucide="check-circle" class="w-4 h-4"></i> Simpan Angsuran
-            </button>
+            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Konfirmasi Bayar</button>
           </div>
         </form>
       `);
 
       document.getElementById('form-bayar-iuran').onsubmit = async (e) => {
         e.preventDefault();
-        const fd = new FormData(e.target);
-        const tanggalBayar = fd.get('tanggalBayar') || today;
-        const nominal = Number(fd.get('nominal') || nominalDefault);
-        const keterangan = (fd.get('keterangan') || '').trim();
-
+        const fd = Object.fromEntries(new FormData(e.target).entries());
         await dbUpdate('iuran_warga', id, {
-          status: 'Lunas',
-          tanggalBayar,
-          nominal,
-          keterangan
+          nominal: Number(fd.nominal || nominalDefault),
+          tanggalBayar: fd.tanggalBayar || today,
+          bendahara: fd.bendahara || 'Bendahara 1',
+          status: 'Lunas'
         });
-
-        if (item.wargaId) {
-          await dbUpdate('warga', item.wargaId, { statusIuranBulanIni: 'Lunas' });
-        }
-
-        showToast(`Pembayaran iuran ${item.namaWarga} berhasil disimpan!`);
+        showToast(`Pembayaran iuran ${item.namaWarga} berhasil dicatat!`);
         closeModal();
         navigateTo('iuran', true);
       };
     };
 
-    window._batalBayarIuran = async (id) => {
-      const list = await dbGetAll('iuran_warga');
-      const item = list.find(x => x.id === id);
-      if (!item) return showToast('Data iuran tidak ditemukan', 'error');
+    window._openFormIuran = async (id = null) => {
+      const [wargaList, cfgList] = await Promise.all([dbGetAll('warga'), dbGetAll('pengaturan_rt')]);
+      const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
+      const nominalDefault = Number(cfg.nominalIuranDefault || 50000);
+      const namaB1 = cfg.namaBendahara1 || 'Bendahara 1';
+      const namaB2 = cfg.namaBendahara2 || 'Bendahara 2';
+      const today = new Date().toISOString().slice(0, 10);
+      const bulanIndo = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const now = new Date();
+      const bulanDefault = `${bulanIndo[now.getMonth()]} ${now.getFullYear()}`;
 
-      await dbUpdate('iuran_warga', id, {
-        status: 'Belum',
-        tanggalBayar: ''
-      });
-
-      if (item.wargaId) {
-        await dbUpdate('warga', item.wargaId, { statusIuranBulanIni: 'Belum' });
+      let item = {
+        wargaId: wargaList[0]?.id || '',
+        namaWarga: wargaList[0]?.namaLengkap || '',
+        noRumah: wargaList[0]?.noRumah || '-',
+        bulan: bulanDefault,
+        nominal: nominalDefault,
+        status: 'Lunas',
+        tanggalBayar: today,
+        bendahara: 'Bendahara 1'
+      };
+      if (id) {
+        const list = await dbGetAll('iuran_warga');
+        item = list.find(x => x.id === id) || item;
       }
 
-      showToast(`Pembayaran iuran ${item.namaWarga} dibatalkan (kembali Belum).`, 'info');
-      closeModal();
-      navigateTo('iuran', true);
+      openModal(id ? 'Edit Iuran Warga' : 'Catat Iuran Warga', `
+        <form id="form-iuran" class="space-y-3 text-xs">
+          <div>
+            <label class="font-bold ml-2">Pilih Warga</label>
+            <select name="wargaId" required class="clay-input w-full px-3.5 py-2.5 mt-1">
+              ${wargaList.map(w => `<option value="${esc(w.id)}" ${item.wargaId===w.id?'selected':''}>${esc(w.namaLengkap)} (${esc(w.noRumah || '-')})</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold ml-2">Bulan Iuran</label>
+              <input name="bulan" value="${esc(item.bulan || bulanDefault)}" required placeholder="Contoh: Desember 2026" class="clay-input w-full px-3.5 py-2.5 mt-1"/>
+            </div>
+            <div>
+              <label class="font-bold ml-2">Nominal (Rp)</label>
+              <input type="number" name="nominal" value="${id ? Number(item.nominal || nominalDefault) : nominalDefault}" min="1" required class="clay-input w-full px-3.5 py-2.5 mt-1 font-extrabold"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold ml-2">Status</label>
+              <select name="status" class="clay-input w-full px-3.5 py-2.5 mt-1">
+                <option value="Lunas" ${item.status==='Lunas'?'selected':''}>Lunas</option>
+                <option value="Belum" ${item.status!=='Lunas'?'selected':''}>Belum</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold ml-2">Tanggal Bayar</label>
+              <input type="date" name="tanggalBayar" value="${esc(item.tanggalBayar || today)}" class="clay-input w-full px-3.5 py-2.5 mt-1"/>
+            </div>
+          </div>
+          <div>
+            <label class="font-bold ml-2">Diterima Oleh</label>
+            <select name="bendahara" class="clay-input w-full px-3.5 py-2.5 mt-1">
+              <option value="Bendahara 1" ${item.bendahara==='Bendahara 1'?'selected':''}>${esc(namaB1)}</option>
+              <option value="Bendahara 2" ${item.bendahara==='Bendahara 2'?'selected':''}>${esc(namaB2)}</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
+            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan Iuran</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('form-iuran').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        const w = wargaList.find(x => x.id === fd.wargaId);
+        const payload = {
+          wargaId: fd.wargaId,
+          namaWarga: w?.namaLengkap || item.namaWarga || 'Warga',
+          noRumah: w?.noRumah || item.noRumah || '-',
+          bulan: (fd.bulan || bulanDefault).trim(),
+          nominal: Number(fd.nominal || nominalDefault),
+          status: fd.status || 'Lunas',
+          tanggalBayar: fd.status === 'Lunas' ? (fd.tanggalBayar || today) : '',
+          bendahara: fd.bendahara || 'Bendahara 1'
+        };
+        if (id) {
+          await dbUpdate('iuran_warga', id, payload);
+          showToast('Data iuran berhasil diperbarui!');
+        } else {
+          await dbAdd('iuran_warga', payload);
+          showToast('Iuran warga berhasil dicatat!');
+        }
+        closeModal();
+        navigateTo('iuran', true);
+      };
     };
 
     window._toggleStatusIuran = async (id, currentStatus) => {
       const nextStatus = currentStatus === 'Lunas' ? 'Belum' : 'Lunas';
-      const tanggalBayar = nextStatus === 'Lunas' ? new Date().toISOString().slice(0, 10) : '';
-      await dbUpdate('iuran_warga', id, { status: nextStatus, tanggalBayar });
-      showToast(`Status iuran diubah menjadi ${nextStatus}`, 'info');
+      const today = new Date().toISOString().slice(0, 10);
+      await dbUpdate('iuran_warga', id, {
+        status: nextStatus,
+        tanggalBayar: nextStatus === 'Lunas' ? today : ''
+      });
+      showToast(`Status iuran diubah menjadi ${nextStatus}!`);
       navigateTo('iuran', true);
     };
 
@@ -2233,29 +2501,311 @@
       navigateTo('iuran', true);
     };
 
+    async function renderTabungan(container) {
+      let list = await dbGetAll('tabungan_warga');
+      if (!isAdmin()) {
+        list = list.filter(t => t.wargaId === currentUser?.id || (t.namaWarga || '').toLowerCase() === (currentUser?.nama || '').toLowerCase());
+      }
+      if (globalSearchQuery) {
+        list = list.filter(t => `${t.namaWarga} ${t.noRumah}`.toLowerCase().includes(globalSearchQuery));
+      }
+
+      const tabSearchQ = (window._tabunganSearchQ || '').toLowerCase().trim();
+      const filteredList = tabSearchQ
+        ? list.filter(t => `${t.namaWarga} ${t.noRumah}`.toLowerCase().includes(tabSearchQ))
+        : list;
+
+      const totalSaldo = list.reduce((a, b) => a + Number(b.saldo || 0), 0);
+
+      const buildTabunganRows = (items) => items.map(t => `
+        <tr class="hover:bg-[#F8F2F0]/80 transition">
+          <td class="py-3.5 px-3">
+            <button type="button" onclick="window._openDetailTabungan('${t.id}')" class="text-left group cursor-pointer">
+              <p class="font-extrabold text-ink group-hover:text-[#7C6AC4] transition underline-offset-2 group-hover:underline">${esc(t.namaWarga)}</p>
+              <p class="text-[11px] text-muted">Rumah ${esc(t.noRumah || '-')}</p>
+            </button>
+          </td>
+          <td class="py-3.5 px-3 font-extrabold text-[#059669] whitespace-nowrap">${fmtRp(t.saldo)}</td>
+          <td class="py-3.5 px-3 text-muted whitespace-nowrap">${Array.isArray(t.riwayat) ? t.riwayat.length : 0} Transaksi</td>
+          <td class="py-3.5 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="window._openDetailTabungan('${t.id}')" class="clay-btn-soft px-2.5 py-1 text-[10px] font-bold inline-flex items-center gap-1">
+                <i data-lucide="list" class="w-3 h-3"></i> Riwayat
+              </button>
+              ${isAdmin() ? `
+                <button onclick="window._openTransaksiTabungan('${t.id}', 'setor')" class="px-2.5 py-1 rounded-full bg-[#E3F5EA] text-[#15803D] text-[10px] font-bold hover:brightness-95 transition">Setor</button>
+                <button onclick="window._openTransaksiTabungan('${t.id}', 'tarik')" class="px-2.5 py-1 rounded-full bg-[#FDE2E0] text-[#DC2626] text-[10px] font-bold hover:brightness-95 transition">Tarik</button>
+                <button onclick="window._delTabungan('${t.id}')" class="p-1.5 rounded-full bg-[#FDE2E0] text-[#8F4A45] hover:brightness-95 transition" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              ` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="4" class="py-8 text-center text-xs text-muted">Belum ada data tabungan warga yang sesuai.</td></tr>`;
+
+      container.innerHTML = `
+        <div class="rounded-[26px] p-7 sm:p-8 text-center text-white bg-gradient-to-br from-[#10B981] via-[#059669] to-[#047857] shadow-lg shadow-emerald-900/20 border border-white/25">
+          <p class="text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-white/90">TOTAL SALDO TABUNGAN WARGA</p>
+          <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mt-2 tracking-tight font-display">${fmtRp(totalSaldo)}</h2>
+        </div>
+
+        <div class="clay-card p-5 overflow-hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
+                <i data-lucide="piggy-bank" class="w-4 h-4 text-[#059669]"></i> Daftar Tabungan Warga
+              </h3>
+              <p class="text-[11px] text-muted">Klik nama warga untuk melihat saldo &amp; riwayat transaksi</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <div class="relative flex-1 sm:w-52">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="tabungan-search" type="text" value="${esc(window._tabunganSearchQ || '')}" placeholder="Cari nama atau rumah..." class="clay-input w-full pl-9 pr-3 py-2 text-xs" />
+              </div>
+              ${isAdmin() ? `
+                <button onclick="window._openFormTabunganBaru()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Penabung Baru
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[540px]">
+              <thead>
+                <tr class="border-b border-ink/10 text-[11px] font-extrabold text-muted uppercase tracking-wider">
+                  <th class="py-3 px-3">Warga</th>
+                  <th class="py-3 px-3">Saldo Saat Ini</th>
+                  <th class="py-3 px-3">Riwayat</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabungan-tbody" class="divide-y divide-ink/5 text-xs">
+                ${buildTabunganRows(filteredList)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const searchEl = document.getElementById('tabungan-search');
+      if (searchEl) {
+        searchEl.oninput = (e) => {
+          window._tabunganSearchQ = e.target.value;
+          const q = (e.target.value || '').toLowerCase().trim();
+          const next = list.filter(t => !q || `${t.namaWarga} ${t.noRumah}`.toLowerCase().includes(q));
+          const tbody = document.getElementById('tabungan-tbody');
+          if (tbody) {
+            tbody.innerHTML = buildTabunganRows(next);
+            lucide.createIcons();
+          }
+        };
+      }
+    }
+
+    window._openFormTabunganBaru = async () => {
+      const wargaList = await dbGetAll('warga');
+      openModal('Tambah Penabung Baru', `
+        <form id="form-tabungan-baru" class="space-y-4 text-xs">
+          <div>
+            <label class="font-bold ml-2">Pilih Warga</label>
+            <select name="wargaId" required class="clay-input w-full px-3.5 py-2.5 mt-1">
+              ${wargaList.map(w => `<option value="${esc(w.id)}">${esc(w.namaLengkap)} (${esc(w.noRumah || '-')})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="font-bold ml-2">Setoran Awal (Rp)</label>
+            <input type="number" name="nominalAwal" value="" min="0" placeholder="Masukkan setoran awal..." class="clay-input w-full px-3.5 py-2.5 mt-1 font-bold" />
+          </div>
+          <div>
+            <label class="font-bold ml-2">Keterangan</label>
+            <input name="keterangan" value="Setoran awal" class="clay-input w-full px-3.5 py-2.5 mt-1" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
+            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('form-tabungan-baru').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        const w = wargaList.find(x => x.id === fd.wargaId);
+        if (!w) return;
+        const nominal = Number(fd.nominalAwal || 0);
+        const today = new Date().toISOString().slice(0, 10);
+        await dbAdd('tabungan_warga', {
+          wargaId: w.id,
+          namaWarga: w.namaLengkap,
+          noRumah: w.noRumah || '-',
+          saldo: nominal,
+          riwayat: nominal > 0 ? [{
+            id: 'trb_' + Date.now(),
+            tanggal: today,
+            jenis: 'setor',
+            nominal,
+            keterangan: (fd.keterangan || '').trim() || 'Setoran awal'
+          }] : []
+        });
+        showToast('Penabung baru berhasil ditambahkan!');
+        closeModal();
+        navigateTo('tabungan', true);
+      };
+    };
+
+    window._openDetailTabungan = async (id) => {
+      const list = await dbGetAll('tabungan_warga');
+      const t = list.find(x => x.id === id);
+      if (!t) return showToast('Data tabungan tidak ditemukan', 'error');
+      const riwayat = Array.isArray(t.riwayat) ? [...t.riwayat].sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || '')) : [];
+
+      openModal(`${t.namaWarga} (Rumah ${t.noRumah || '-'})`, `
+        <div class="space-y-4 text-xs">
+          <div class="rounded-[22px] p-5 text-center text-white bg-gradient-to-br from-[#10B981] to-[#059669] shadow-lg shadow-emerald-500/25">
+            <p class="text-[10px] font-extrabold tracking-widest uppercase text-white/90">SALDO TABUNGAN SAAT INI</p>
+            <p class="text-2xl sm:text-3xl font-extrabold mt-1 font-display">${fmtRp(t.saldo)}</p>
+          </div>
+
+          ${isAdmin() ? `
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="window._openTransaksiTabungan('${t.id}', 'setor')" class="w-full py-2.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-extrabold shadow-md hover:brightness-105 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="arrow-down-left" class="w-4 h-4"></i> Setor
+              </button>
+              <button type="button" onclick="window._openTransaksiTabungan('${t.id}', 'tarik')" class="w-full py-2.5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#E11D48] text-white font-extrabold shadow-md hover:brightness-105 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Tarik
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="rounded-[20px] bg-white/80 border border-ink/5 divide-y divide-ink/5 max-h-72 overflow-y-auto">
+            ${riwayat.map(r => `
+              <div class="p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-extrabold text-ink">${esc(r.tanggal || '-')}</p>
+                  <p class="text-[11px] text-muted">${esc(r.keterangan || '-')}</p>
+                </div>
+                <span class="font-extrabold ${r.jenis === 'setor' ? 'text-[#059669]' : 'text-[#DC2626]'}">
+                  ${r.jenis === 'setor' ? '+' : '-'}${fmtRp(r.nominal)}
+                </span>
+              </div>
+            `).join('') || `<p class="p-5 text-center text-muted">Belum ada riwayat transaksi.</p>`}
+          </div>
+        </div>
+      `);
+    };
+
+    window._openTransaksiTabungan = async (id, jenis = 'setor') => {
+      const list = await dbGetAll('tabungan_warga');
+      const t = list.find(x => x.id === id);
+      if (!t) return;
+      const isSetor = jenis === 'setor';
+      const today = new Date().toISOString().slice(0, 10);
+
+      openModal(`${isSetor ? 'Setor' : 'Tarik'} Tabungan - ${t.namaWarga}`, `
+        <form id="form-tr-tabungan" class="space-y-4 text-xs">
+          <div class="p-3 rounded-[16px] bg-[#F8F2F0] flex justify-between items-center">
+            <span class="text-muted font-bold">Saldo Saat Ini</span>
+            <span class="font-extrabold text-ink">${fmtRp(t.saldo)}</span>
+          </div>
+          <div><label class="font-bold ml-2">Tanggal</label><input type="date" name="tanggal" value="${today}" required class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
+          <div><label class="font-bold ml-2">Nominal (Rp)</label><input type="number" name="nominal" min="1" required placeholder="Masukkan nominal..." class="clay-input w-full px-3.5 py-2.5 mt-1 font-extrabold"/></div>
+          <div><label class="font-bold ml-2">Keterangan</label><input name="keterangan" placeholder="${isSetor ? 'Setoran tabungan' : 'Penarikan tabungan'}" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="window._openDetailTabungan('${id}')" class="clay-btn-soft px-4 py-2 font-bold">Kembali</button>
+            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan ${isSetor ? 'Setoran' : 'Penarikan'}</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('form-tr-tabungan').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        const nominal = Number(fd.nominal || 0);
+        if (nominal <= 0) return showToast('Nominal harus lebih dari 0', 'error');
+        if (!isSetor && nominal > Number(t.saldo || 0)) {
+          return showToast('Saldo tabungan tidak mencukupi!', 'error');
+        }
+        const saldoBaru = isSetor ? Number(t.saldo || 0) + nominal : Number(t.saldo || 0) - nominal;
+        const riwayatBaru = [
+          ...(Array.isArray(t.riwayat) ? t.riwayat : []),
+          {
+            id: 'trb_' + Date.now(),
+            tanggal: fd.tanggal || today,
+            jenis,
+            nominal,
+            keterangan: (fd.keterangan || '').trim() || (isSetor ? 'Setoran tabungan' : 'Penarikan tabungan')
+          }
+        ];
+        await dbUpdate('tabungan_warga', id, { saldo: saldoBaru, riwayat: riwayatBaru });
+        showToast(`${isSetor ? 'Setoran' : 'Penarikan'} ${fmtRp(nominal)} berhasil!`);
+        navigateTo('tabungan', true);
+        window._openDetailTabungan(id);
+      };
+    };
+
+    window._delTabungan = async (id) => {
+      await dbDelete('tabungan_warga', id);
+      showToast('Data tabungan warga dihapus', 'info');
+      navigateTo('tabungan', true);
+    };
+
     async function renderPinjaman(container) {
       let [rawList, wargaList] = await Promise.all([
         dbGetAll('pinjaman_warga'),
         dbGetAll('warga')
       ]);
 
-      // Perkaya data nama & blok agar tidak pernah tampil undefined
       const wargaMap = new Map(wargaList.map(w => [w.id, w]));
       let list = rawList.map(p => {
         const w = wargaMap.get(p.wargaId);
+        const riwayat = Array.isArray(p.riwayat) ? p.riwayat : [];
+        const totalPinjamRiwayat = riwayat.filter(r => r.jenis === 'pinjaman').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const totalBayarRiwayat = riwayat.filter(r => r.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const nominalDasar = totalPinjamRiwayat > 0 ? totalPinjamRiwayat : Number(p.nominalPinjaman || 0);
+        const totalTerbayar = riwayat.length > 0 ? totalBayarRiwayat : Number(p.totalTerbayar || 0);
+        const sisaPinjaman = Math.max(0, nominalDasar - totalTerbayar);
+        const status = sisaPinjaman <= 0 ? 'lunas' : 'aktif';
         return {
           ...p,
           namaWarga: p.namaWarga || w?.namaLengkap || 'Warga',
-          noRumah: p.noRumah || w?.noRumah || '-'
+          noRumah: p.noRumah || w?.noRumah || '-',
+          nominalPinjaman: nominalDasar,
+          totalTerbayar,
+          sisaPinjaman,
+          status,
+          riwayat
         };
       });
 
       if (!isAdmin()) {
-        list = list.filter(p => p.wargaId === currentUser.id || (p.namaWarga || '').toLowerCase() === (currentUser.nama || '').toLowerCase());
+        list = list.filter(p => p.wargaId === currentUser?.id || (p.namaWarga || '').toLowerCase() === (currentUser?.nama || '').toLowerCase());
+      }
+      if (!isAdmin() && (list.length === 0 || list.every(p => Number(p.sisaPinjaman || 0) <= 0))) {
+        container.innerHTML = `
+          <div class="clay-card p-10 sm:p-16 flex flex-col items-center justify-center text-center min-h-[340px]">
+            <div class="w-24 h-24 rounded-full bg-[#ECFDF5] flex items-center justify-center mb-6">
+              <div class="w-12 h-12 rounded-full bg-[#10B981] text-white flex items-center justify-center shadow-md shadow-emerald-500/25">
+                <i data-lucide="check" class="w-6 h-6 stroke-[3]"></i>
+              </div>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-ink font-display">Anda tidak Punya Pinjaman</h3>
+            <p class="text-xs sm:text-sm text-muted mt-2 max-w-md">Terima kasih telah berpartisipasi menjaga sirkulasi keuangan RT tetap sehat.</p>
+          </div>
+        `;
+        return;
+      }
+      if (globalSearchQuery) {
+        list = list.filter(p => `${p.namaWarga} ${p.noRumah} ${p.keperluan || ''} ${p.status}`.toLowerCase().includes(globalSearchQuery));
       }
 
-      const selectedBulan = window._pinjamanBulanFilter || new Date().toISOString().slice(0, 7);
-      const searchQ = (window._pinjamanSearchQ || globalSearchQuery || '').toLowerCase().trim();
+      const bulanSet = new Set();
+      list.forEach(p => {
+        if (p.tanggalPengajuan) bulanSet.add(p.tanggalPengajuan.slice(0, 7));
+        p.riwayat.forEach(r => {
+          if (r.tanggal) bulanSet.add(r.tanggal.slice(0, 7));
+        });
+      });
+      const bulanOptions = [...bulanSet].filter(Boolean).sort().reverse();
+      const selectedBulan = window._pinjamanBulanFilter || '';
 
       const formatBulanLabel = (ym) => {
         if (!ym || !ym.includes('-')) return ym;
@@ -2264,94 +2814,142 @@
         return `${nama[Number(m) - 1] || m} ${y}`;
       };
 
-      const totalPiutang = list
-        .filter(p => p.status !== 'lunas')
-        .reduce((a, b) => a + Number(b.sisaPinjaman ?? b.nominalPinjaman ?? 0), 0);
+      const totalSisaHutang = list.reduce((a, b) => a + Number(b.sisaPinjaman || 0), 0);
+      let uangMasukAngsuran = 0;
+      let uangKeluarPinjaman = 0;
 
-      // Hitung uang masuk (angsuran) & uang keluar (pinjaman) pada bulan terpilih
-      const bulanList = list.filter(p => (p.tanggalPengajuan || '').startsWith(selectedBulan));
-      const uangMasuk = bulanList.reduce((a, b) => a + Number(b.totalTerbayar || 0), 0);
-      const uangKeluar = bulanList.reduce((a, b) => a + Number(b.nominalPinjaman || 0), 0);
-
-      const filteredList = list.filter(p => {
-        if (!searchQ) return true;
-        return `${p.namaWarga} ${p.noRumah} ${p.keperluan || ''} ${p.status || ''}`.toLowerCase().includes(searchQ);
+      list.forEach(p => {
+        if (p.riwayat.length > 0) {
+          p.riwayat.forEach(r => {
+            if (!selectedBulan || (r.tanggal || '').startsWith(selectedBulan)) {
+              if (r.jenis === 'angsuran') uangMasukAngsuran += Number(r.nominal || 0);
+              else if (r.jenis === 'pinjaman') uangKeluarPinjaman += Number(r.nominal || 0);
+            }
+          });
+        } else if (!selectedBulan || (p.tanggalPengajuan || '').startsWith(selectedBulan)) {
+          uangKeluarPinjaman += Number(p.nominalPinjaman || 0);
+          uangMasukAngsuran += Number(p.totalTerbayar || 0);
+        }
       });
 
-      const buildRows = (items) => items.map(p => {
-        const sisa = Number(p.sisaPinjaman ?? p.nominalPinjaman ?? 0);
-        const isLunas = p.status === 'lunas' || sisa <= 0;
-        return `
-          <tr class="hover:bg-[#F8F2F0]/80 transition">
-            <td class="py-3.5 px-3">
-              <button type="button" onclick="window._openDetailPinjaman('${p.id}')" class="text-left group cursor-pointer" title="Klik untuk kelola pinjaman & angsuran">
-                <p class="font-extrabold text-ink group-hover:text-[#7C6AC4] transition underline-offset-2 group-hover:underline">${esc(p.namaWarga)}</p>
-                <p class="text-[11px] text-muted flex items-center gap-1 mt-0.5">
-                  <i data-lucide="home" class="w-3 h-3"></i> Blok: ${esc(p.noRumah)}
-                </p>
-              </button>
-            </td>
-            <td class="py-3.5 px-3 whitespace-nowrap">
-              <span class="px-3 py-1 rounded-full text-[10px] font-bold ${isLunas ? 'bg-[#E3F5EA] text-[#226B44]' : 'bg-[#FDE2E0] text-[#8F4A45]'}">
-                ${isLunas ? 'Lunas' : 'Belum Lunas'}
-              </span>
-            </td>
-            <td class="py-3.5 px-3 font-extrabold text-ink whitespace-nowrap">${fmtRp(sisa)}</td>
-            <td class="py-3.5 px-3 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <button onclick="window._openDetailPinjaman('${p.id}')" class="p-2 rounded-xl bg-[#EAE2FB] text-[#5B4D96] hover:brightness-95 transition" title="Detail Pinjaman">
-                  <i data-lucide="list" class="w-3.5 h-3.5"></i>
-                </button>
-                ${isAdmin() ? `
-                  <button onclick="window._openFormPinjaman('${p.id}')" class="p-2 rounded-xl bg-[#E0F2FE] text-[#0284C7] hover:brightness-95 transition" title="Edit Pinjaman & Angsuran">
-                    <i data-lucide="edit" class="w-3.5 h-3.5"></i>
-                  </button>
-                  <button onclick="window._delPinjaman('${p.id}')" class="p-2 rounded-xl bg-[#FDE2E0] text-[#B0413E] hover:brightness-95 transition" title="Hapus Pinjaman">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                ` : ''}
-              </div>
-            </td>
-          </tr>
+      const aktifCount = list.filter(p => p.status === 'aktif').length;
+
+      const pinjamanSearchQ = (window._pinjamanSearchQ || '').toLowerCase().trim();
+      const filteredPinjaman = pinjamanSearchQ
+        ? list.filter(p => `${p.namaWarga} ${p.noRumah} ${p.keperluan || ''} ${p.status}`.toLowerCase().includes(pinjamanSearchQ))
+        : list;
+
+      const buildPinjamanRows = (items) => items.map(p => `
+                  <tr class="hover:bg-[#F8F2F0]/80 transition">
+                    <td class="py-4 px-3">
+                      <button type="button" onclick="window._openDetailPinjaman('${p.id}')" class="text-left group cursor-pointer">
+                        <p class="font-extrabold text-ink group-hover:text-[#EA580C] transition uppercase">${esc(p.namaWarga)}</p>
+                        <p class="text-[11px] text-muted mt-0.5 flex items-center gap-1">
+                          <i data-lucide="home" class="w-3 h-3"></i> Blok: ${esc(p.noRumah || '-')}
+                        </p>
+                      </button>
+                    </td>
+                    <td class="py-4 px-3 whitespace-nowrap">
+                      <span class="px-3 py-1 rounded-full text-[10px] font-bold ${p.status==='lunas' ? 'bg-[#E3F5EA] text-[#15803D]' : 'bg-[#FDE2E0] text-[#B91C1C]'}">
+                        ${p.status === 'lunas' ? 'Lunas' : 'Belum Lunas'}
+                      </span>
+                    </td>
+                    <td class="py-4 px-3 font-extrabold text-ink whitespace-nowrap">${fmtRp(p.sisaPinjaman)}</td>
+                    <td class="py-4 px-3 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
+                        <button onclick="window._openDetailPinjaman('${p.id}')" class="w-8 h-8 rounded-full bg-[#EAE2FB] text-[#6D28D9] flex items-center justify-center hover:brightness-95 transition" title="Riwayat">
+                          <i data-lucide="list" class="w-4 h-4"></i>
+                        </button>
+                        ${isAdmin() ? `
+                          <button onclick="window._openTerimaAngsuran('${p.id}')" class="w-8 h-8 rounded-full bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center hover:brightness-95 transition" title="Terima Angsuran">
+                            <i data-lucide="edit-2" class="w-4 h-4"></i>
+                          </button>
+                          <button onclick="window._delPinjaman('${p.id}')" class="w-8 h-8 rounded-full bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center hover:brightness-95 transition" title="Hapus">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                          </button>
+                        ` : ''}
+                      </div>
+                    </td>
+                  </tr>
+                `).join('') || `<tr><td colspan="4" class="py-8 text-center text-xs text-muted">Belum ada data peminjam yang sesuai.</td></tr>`;
+
+      const bulanLabelText = selectedBulan ? formatBulanLabel(selectedBulan) : 'Semua Bulan';
+
+      if (!isAdmin()) {
+        container.innerHTML = `
+          <!-- Banner Total Sisa Hutang Pribadi -->
+          <div class="rounded-[26px] p-7 sm:p-9 text-center text-white bg-gradient-to-br from-[#F97316] via-[#D95B0E] to-[#B44306] shadow-lg shadow-orange-900/20 border border-white/20">
+            <p class="text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-white/90">TOTAL SISA PINJAMAN ANDA</p>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mt-2 tracking-tight font-display">${fmtRp(totalSisaHutang)}</h2>
+          </div>
+
+          <!-- Daftar Pinjaman Warga yang Login -->
+          <div class="clay-card p-5 space-y-4 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="text-sm sm:text-base font-extrabold text-ink flex items-center gap-2">
+                <i data-lucide="hand-coins" class="w-4 h-4 text-[#EA580C]"></i> Pinjaman Saya
+              </h3>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[460px]">
+                <thead>
+                  <tr class="border-b border-ink/10 text-[11px] font-extrabold text-muted uppercase tracking-wider">
+                    <th class="py-3 px-3">Warga</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3">Sisa Hutang</th>
+                    <th class="py-3 px-3 text-right">Riwayat</th>
+                  </tr>
+                </thead>
+                <tbody id="pinjaman-tbody" class="divide-y divide-ink/5 text-xs">
+                  ${buildPinjamanRows(list)}
+                </tbody>
+              </table>
+            </div>
+          </div>
         `;
-      }).join('') || `<tr><td colspan="4" class="py-8 text-center text-xs text-muted">Belum ada data peminjam yang sesuai.</td></tr>`;
+        return;
+      }
 
       container.innerHTML = `
         <!-- Banner Total Piutang Berjalan -->
-        <div class="rounded-[26px] p-7 sm:p-8 text-center text-white bg-gradient-to-br from-[#D96B1E] via-[#C85A0E] to-[#A84705] shadow-lg shadow-orange-900/20 border border-white/25">
+        <div class="rounded-[26px] p-7 sm:p-9 text-center text-white bg-gradient-to-br from-[#F97316] via-[#D95B0E] to-[#B44306] shadow-lg shadow-orange-900/20 border border-white/20">
           <p class="text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-white/90">TOTAL PIUTANG BERJALAN</p>
-          <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mt-2 tracking-tight font-display">${fmtRp(totalPiutang)}</h2>
+          <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mt-2 tracking-tight font-display">${fmtRp(totalSisaHutang)}</h2>
         </div>
 
         <!-- Laporan Bulanan Kas Pinjaman -->
         <div class="clay-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
-              <i data-lucide="calendar-days" class="w-4 h-4 text-[#D97706]"></i> Laporan Bulanan Kas Pinjaman
+            <h3 class="text-sm sm:text-base font-extrabold text-ink flex items-center gap-2">
+              <i data-lucide="calendar-days" class="w-4 h-4 text-[#EA580C]"></i> Laporan Bulanan Kas Pinjaman
             </h3>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-inkSoft">Pilih Bulan:</span>
-              <input id="pinjaman-filter-bulan" type="month" value="${esc(selectedBulan)}" class="clay-input px-3.5 py-2 text-xs font-bold text-[#5B4D96]" />
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold text-inkSoft">Pilih Bulan:</span>
+              <select id="pinjaman-filter-bulan" class="clay-input px-3.5 py-2 text-xs font-bold">
+                <option value="">Semua Bulan</option>
+                ${bulanOptions.map(ym => `<option value="${esc(ym)}" ${selectedBulan===ym?'selected':''}>${esc(formatBulanLabel(ym))}</option>`).join('')}
+              </select>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="clay-kpi p-4 sm:p-5 bg-[#E3F5EA] flex items-center justify-between gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-[22px] p-5 bg-gradient-to-br from-[#E6F7EE] to-[#D6F2E3] border border-white/80 flex items-center justify-between gap-3 shadow-sm">
               <div>
-                <p class="text-[11px] font-extrabold text-[#166534] uppercase tracking-wide">UANG MASUK (ANGSURAN)</p>
-                <p class="text-xl sm:text-2xl font-extrabold text-[#15803D] mt-1">+${fmtRp(uangMasuk)}</p>
-                <p class="text-[10px] text-[#166534]/80 mt-0.5">${esc(formatBulanLabel(selectedBulan))}</p>
+                <p class="text-[10px] font-extrabold tracking-wider uppercase text-[#166534]">UANG MASUK (ANGSURAN)</p>
+                <p class="text-2xl font-extrabold text-[#15803D] mt-1 font-display">+${fmtRp(uangMasukAngsuran)}</p>
+                <p class="text-[11px] text-[#166534]/80 mt-0.5">${esc(bulanLabelText)}</p>
               </div>
               <div class="w-11 h-11 rounded-full bg-[#A7F3D0] text-[#059669] flex items-center justify-center shrink-0">
                 <i data-lucide="arrow-down" class="w-5 h-5"></i>
               </div>
             </div>
 
-            <div class="clay-kpi p-4 sm:p-5 bg-[#FDE2E0] flex items-center justify-between gap-3">
+            <div class="rounded-[22px] p-5 bg-gradient-to-br from-[#FDECEC] to-[#FBD8D8] border border-white/80 flex items-center justify-between gap-3 shadow-sm">
               <div>
-                <p class="text-[11px] font-extrabold text-[#991B1B] uppercase tracking-wide">UANG KELUAR (PINJAMAN)</p>
-                <p class="text-xl sm:text-2xl font-extrabold text-[#DC2626] mt-1">-${fmtRp(uangKeluar)}</p>
-                <p class="text-[10px] text-[#991B1B]/80 mt-0.5">${esc(formatBulanLabel(selectedBulan))}</p>
+                <p class="text-[10px] font-extrabold tracking-wider uppercase text-[#991B1B]">UANG KELUAR (PINJAMAN)</p>
+                <p class="text-2xl font-extrabold text-[#DC2626] mt-1 font-display">-${fmtRp(uangKeluarPinjaman)}</p>
+                <p class="text-[11px] text-[#991B1B]/80 mt-0.5">${esc(bulanLabelText)}</p>
               </div>
               <div class="w-11 h-11 rounded-full bg-[#FECACA] text-[#DC2626] flex items-center justify-center shrink-0">
                 <i data-lucide="arrow-up" class="w-5 h-5"></i>
@@ -2363,7 +2961,7 @@
         <!-- Daftar Peminjam -->
         <div class="clay-card p-5 space-y-4 overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-ink flex items-center gap-2">
               <i data-lucide="users" class="w-4 h-4 text-[#7C6AC4]"></i> Daftar Peminjam
             </h3>
             <div class="relative w-full sm:w-64">
@@ -2383,14 +2981,14 @@
                 </tr>
               </thead>
               <tbody id="pinjaman-tbody" class="divide-y divide-ink/5 text-xs">
-                ${buildRows(filteredList)}
+                ${buildPinjamanRows(filteredPinjaman)}
               </tbody>
             </table>
           </div>
 
           ${isAdmin() ? `
-            <div class="flex justify-end pt-2 border-t border-ink/5">
-              <button onclick="window._openFormPinjaman()" class="clay-btn-primary px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
+            <div class="flex justify-end pt-2">
+              <button onclick="window._openFormPinjaman()" class="clay-btn-primary px-5 py-2.5 text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="plus" class="w-4 h-4"></i> Peminjam Baru
               </button>
             </div>
@@ -2398,9 +2996,9 @@
         </div>
       `;
 
-      const bulanEl = document.getElementById('pinjaman-filter-bulan');
-      if (bulanEl) {
-        bulanEl.onchange = (e) => {
+      const selBulan = document.getElementById('pinjaman-filter-bulan');
+      if (selBulan) {
+        selBulan.onchange = (e) => {
           window._pinjamanBulanFilter = e.target.value;
           navigateTo('pinjaman', true);
         };
@@ -2411,116 +3009,126 @@
         searchEl.oninput = (e) => {
           window._pinjamanSearchQ = e.target.value;
           const q = (e.target.value || '').toLowerCase().trim();
-          const next = list.filter(p => !q || `${p.namaWarga} ${p.noRumah} ${p.keperluan || ''} ${p.status || ''}`.toLowerCase().includes(q));
+          const next = list.filter(p => !q || `${p.namaWarga} ${p.noRumah} ${p.keperluan || ''} ${p.status}`.toLowerCase().includes(q));
           const tbody = document.getElementById('pinjaman-tbody');
           if (tbody) {
-            tbody.innerHTML = buildRows(next);
+            tbody.innerHTML = buildPinjamanRows(next);
             lucide.createIcons();
           }
         };
       }
     }
 
+    const formatTtl = (w) => {
+      if (!w) return '-';
+      const tempat = (w.tempatLahir || '').trim();
+      const tgl = (w.tanggalLahir || '').trim();
+      if (tempat && tgl) return `${tempat}, ${tgl}`;
+      return tempat || tgl || '-';
+    };
+
     window._openDetailPinjaman = async (id) => {
-      const [list, wargaList] = await Promise.all([dbGetAll('pinjaman_warga'), dbGetAll('warga')]);
+      const list = await dbGetAll('pinjaman_warga');
       const p = list.find(x => x.id === id);
       if (!p) return showToast('Data pinjaman tidak ditemukan', 'error');
-      const w = wargaList.find(x => x.id === p.wargaId);
-      const nama = p.namaWarga || w?.namaLengkap || 'Warga';
-      const blok = p.noRumah || w?.noRumah || '-';
 
-      // Siapkan riwayat transaksi (angsuran / pinjaman)
-      let riwayat = Array.isArray(p.riwayat) ? p.riwayat : null;
-      if (!riwayat) {
-        riwayat = [];
-        if (Number(p.nominalPinjaman || 0) > 0) {
-          riwayat.push({
-            id: 'rw_init_' + p.id,
-            tanggal: p.tanggalPengajuan || new Date().toISOString().slice(0, 10),
-            jenis: 'pinjaman',
-            nominal: Number(p.nominalPinjaman || 0),
-            keterangan: p.keperluan || 'Pinjaman awal'
-          });
+      const rawRiwayat = Array.isArray(p.riwayat) ? p.riwayat : [];
+      const riwayat = [...rawRiwayat].reverse().sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+      const totalPinjamRiwayat = riwayat.filter(r => r.jenis === 'pinjaman').reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const totalBayarRiwayat = riwayat.filter(r => r.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const nominalDasar = totalPinjamRiwayat > 0 ? totalPinjamRiwayat : Number(p.nominalPinjaman || 0);
+      const totalTerbayar = riwayat.length > 0 ? totalBayarRiwayat : Number(p.totalTerbayar || 0);
+      const sisaPinjaman = Math.max(0, nominalDasar - totalTerbayar);
+      const isLunas = sisaPinjaman <= 0;
+
+      // Ambil nominal pinjaman terbaru & total angsuran hanya untuk pinjaman terbaru (tidak dikumulatifkan dengan pinjaman lama)
+      let lastPinjamIdx = -1;
+      for (let i = rawRiwayat.length - 1; i >= 0; i--) {
+        if (rawRiwayat[i].jenis === 'pinjaman') {
+          lastPinjamIdx = i;
+          break;
         }
-        if (Number(p.totalTerbayar || 0) > 0) {
-          riwayat.push({
-            id: 'rw_pay_' + p.id,
-            tanggal: p.tanggalPengajuan || new Date().toISOString().slice(0, 10),
-            jenis: 'angsuran',
-            nominal: Number(p.totalTerbayar || 0),
-            keterangan: '1'
-          });
-        }
-        await dbUpdate('pinjaman_warga', p.id, { riwayat });
       }
+      const jumlahPinjamanDisplay = lastPinjamIdx !== -1
+        ? Number(rawRiwayat[lastPinjamIdx].nominal || 0)
+        : Number(p.nominalPinjaman || 0);
+      const totalDiangsurDisplay = lastPinjamIdx !== -1
+        ? rawRiwayat.slice(lastPinjamIdx + 1).filter(r => r.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0)
+        : totalTerbayar;
 
-      const sortedRiwayat = [...riwayat].sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
-      const totalTerbayar = riwayat.filter(r => r.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
-      const totalPinjam = riwayat.filter(r => r.jenis === 'pinjaman').reduce((a, b) => a + Number(b.nominal || 0), 0);
-      const nominalDasar = totalPinjam > 0 ? totalPinjam : Number(p.nominalPinjaman || 0);
-      const sisa = Math.max(0, nominalDasar - totalTerbayar);
-
-      openModal(`${nama} (Blok ${blok})`, `
+      openModal(`${p.namaWarga} (${p.noRumah || '-'})`, `
         <div class="space-y-4 text-xs">
-          <!-- Banner Oranye: Sisa Hutang & Total Diangsur -->
-          <div class="rounded-[22px] bg-gradient-to-r from-[#F59E0B] via-[#F97316] to-[#EA580C] text-white shadow-lg shadow-orange-500/25 border border-white/25 overflow-hidden">
+          <!-- Banner Oranye Jumlah Pinjaman, Sisa Hutang & Total Diangsur -->
+          <div class="rounded-[24px] overflow-hidden text-white bg-gradient-to-r from-[#F59E0B] via-[#F97316] to-[#EA580C] shadow-lg shadow-orange-500/25">
+            <div class="px-5 pt-4 pb-3 text-center border-b border-white/25 bg-black/5">
+              <p class="text-[10px] font-extrabold tracking-widest uppercase text-white/90">JUMLAH PINJAMAN</p>
+              <p class="text-xl sm:text-2xl font-extrabold mt-0.5 font-display">${fmtRp(jumlahPinjamanDisplay)}</p>
+            </div>
             <div class="grid grid-cols-2 divide-x divide-white/25">
-              <div class="p-5 text-center">
-                <p class="text-[10px] sm:text-[11px] font-extrabold tracking-widest uppercase text-white/90">SISA HUTANG</p>
-                <p class="text-xl sm:text-2xl font-extrabold mt-1 font-display">${fmtRp(sisa)}</p>
+              <div class="p-4 text-center">
+                <p class="text-[10px] font-extrabold tracking-widest uppercase text-white/90">SISA HUTANG</p>
+                <p class="text-lg sm:text-2xl font-extrabold mt-1 font-display">${fmtRp(sisaPinjaman)}</p>
               </div>
-              <div class="p-5 text-center">
-                <p class="text-[10px] sm:text-[11px] font-extrabold tracking-widest uppercase text-white/90">TOTAL DIANGSUR</p>
-                <p class="text-xl sm:text-2xl font-extrabold mt-1 font-display">${fmtRp(totalTerbayar)}</p>
+              <div class="p-4 text-center">
+                <p class="text-[10px] font-extrabold tracking-widest uppercase text-white/90">TOTAL DIANGSUR</p>
+                <p class="text-lg sm:text-2xl font-extrabold mt-1 font-display">${fmtRp(totalDiangsurDisplay)}</p>
               </div>
             </div>
           </div>
 
-          <!-- Dua Tombol Aksi Utama -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button type="button" onclick="window._openTerimaAngsuran('${p.id}')" class="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#10B981] to-[#059669] text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/25 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2">
-              <i data-lucide="hand-coins" class="w-4 h-4"></i> Terima Angsuran
-            </button>
-            <button type="button" onclick="${sisa > 0 ? `showToast('Warga ini masih memiliki sisa hutang ${fmtRp(sisa)}. Lunasi terlebih dahulu sebelum pinjam lagi!', 'error')` : `window._openFormPinjaman('${p.id}', true)`}" class="w-full py-3 px-4 rounded-full ${sisa > 0 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-gradient-to-r from-[#F43F5E] to-[#E11D48] text-white shadow-lg shadow-rose-500/25 hover:brightness-105 active:scale-[0.98]'} text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2">
-              <i data-lucide="${sisa > 0 ? 'lock' : 'banknote'}" class="w-4 h-4"></i> ${sisa > 0 ? 'Belum Lunas' : 'Beri Pinjaman'}
-            </button>
+          <!-- Tombol Terima Angsuran & Status Belum Lunas / Beri Pinjaman -->
+          <div class="grid grid-cols-2 gap-3">
+            ${isAdmin() ? `
+              <button type="button" onclick="window._openTerimaAngsuran('${p.id}')" class="w-full py-2.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-extrabold shadow-md hover:brightness-105 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="hand-coins" class="w-4 h-4"></i> Terima Angsuran
+              </button>
+            ` : `
+              <div class="w-full py-2.5 rounded-full bg-[#EFE8E6] text-muted font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="info" class="w-4 h-4"></i> Mode Warga
+              </div>
+            `}
+            ${isLunas && isAdmin() ? `
+              <button type="button" onclick="window._openTambahPinjaman('${p.id}')" class="w-full py-2.5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#E11D48] text-white font-extrabold shadow-md hover:brightness-105 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="banknote" class="w-4 h-4"></i> Beri Pinjaman
+              </button>
+            ` : `
+              <div class="w-full py-2.5 rounded-full font-extrabold flex items-center justify-center gap-1.5 ${isLunas ? 'bg-[#E3F5EA] text-[#15803D]' : 'bg-[#D1D5DB] text-[#6B7280]'}">
+                <i data-lucide="${isLunas ? 'check-circle' : 'lock'}" class="w-4 h-4"></i> ${isLunas ? 'Lunas' : 'Belum Lunas'}
+              </div>
+            `}
           </div>
 
-          <!-- Riwayat Transaksi Angsuran & Pinjaman -->
-          <div class="rounded-[20px] bg-white/80 border border-ink/5 divide-y divide-ink/5 max-h-80 overflow-y-auto">
-            ${sortedRiwayat.map((r, idx) => {
+          <!-- Daftar Riwayat Transaksi -->
+          <div class="space-y-2.5 max-h-72 overflow-y-auto">
+            ${riwayat.map(r => {
               const isAngsuran = r.jenis === 'angsuran';
               return `
-                <div class="p-3.5 flex items-center justify-between gap-2.5 hover:bg-[#F8F2F0]/70 transition">
-                  <div class="min-w-0 flex-1">
+                <div class="p-3.5 rounded-[20px] bg-white border border-ink/5 shadow-sm flex items-center justify-between gap-2">
+                  <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                      <span class="font-extrabold text-ink whitespace-nowrap">${esc(r.tanggal || '-')}</span>
-                      <span class="text-[11px] font-bold text-muted">${esc(r.keterangan || (sortedRiwayat.length - idx))}</span>
+                      <span class="font-extrabold text-ink">${esc(r.tanggal || '-')}</span>
+                      <span class="text-muted truncate">${esc(r.keterangan || (isAngsuran ? 'Angsuran' : 'Pinjaman'))}</span>
                     </div>
-                    <div class="mt-1">
-                      <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider ${isAngsuran ? 'bg-[#E3F5EA] text-[#15803D]' : 'bg-[#FDE2E0] text-[#DC2626]'}">
-                        ${isAngsuran ? 'ANGSURAN' : 'PINJAMAN'}
-                      </span>
-                    </div>
+                    <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider ${isAngsuran ? 'bg-[#E3F5EA] text-[#15803D]' : 'bg-[#FDE2E0] text-[#DC2626]'}">
+                      ${isAngsuran ? 'ANGSURAN' : 'PINJAMAN'}
+                    </span>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
-                    <span class="font-extrabold text-xs sm:text-sm whitespace-nowrap ${isAngsuran ? 'text-[#059669]' : 'text-[#DC2626]'}">
+                    <span class="font-extrabold ${isAngsuran ? 'text-[#059669]' : 'text-[#DC2626]'}">
                       ${isAngsuran ? '+' : '-'}${fmtRp(r.nominal)}
                     </span>
                     ${isAdmin() ? `
-                      <div class="inline-flex items-center gap-1">
-                        <button type="button" onclick="window._openEditRiwayatPinjaman('${p.id}', '${r.id}')" class="p-1.5 rounded-xl bg-[#E0F2FE] text-[#0284C7] hover:brightness-95 transition" title="Edit Riwayat">
-                          <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="window._delRiwayatPinjaman('${p.id}', '${r.id}')" class="p-1.5 rounded-xl bg-[#FDE2E0] text-[#DC2626] hover:brightness-95 transition" title="Hapus Riwayat">
-                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                      </div>
+                      <button type="button" onclick="window._openEditRiwayatPinjaman('${p.id}', '${r.id}')" class="w-7 h-7 rounded-full bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center hover:brightness-95 transition" title="Edit Riwayat">
+                        <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="window._delRiwayatPinjaman('${p.id}', '${r.id}')" class="w-7 h-7 rounded-full bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center hover:brightness-95 transition" title="Hapus Riwayat">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
                     ` : ''}
                   </div>
                 </div>
               `;
-            }).join('') || `<div class="p-6 text-center text-xs text-muted">Belum ada riwayat transaksi.</div>`}
+            }).join('') || `<p class="p-5 text-center text-muted bg-white/60 rounded-[18px]">Belum ada riwayat transaksi pinjaman/angsuran.</p>`}
           </div>
         </div>
       `);
@@ -2529,26 +3137,25 @@
     window._openEditRiwayatPinjaman = async (pinjamanId, riwayatId) => {
       const list = await dbGetAll('pinjaman_warga');
       const p = list.find(x => x.id === pinjamanId);
-      if (!p || !Array.isArray(p.riwayat)) return;
-      const r = p.riwayat.find(x => x.id === riwayatId);
+      if (!p) return;
+      const riwayat = Array.isArray(p.riwayat) ? p.riwayat : [];
+      const r = riwayat.find(x => x.id === riwayatId);
       if (!r) return;
 
-      openModal(`Edit Riwayat ${r.jenis === 'angsuran' ? 'Angsuran' : 'Pinjaman'}`, `
+      openModal(`Edit Riwayat - ${p.namaWarga}`, `
         <form id="form-edit-riwayat-pj" class="space-y-4 text-xs">
+          <div><label class="font-bold ml-2">Tanggal</label><input type="date" name="tanggal" value="${esc(r.tanggal || '')}" required class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
           <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Tanggal</label>
-            <input type="date" name="tanggal" value="${esc(r.tanggal || '')}" required class="clay-input w-full px-4 py-2.5 text-xs font-medium" />
+            <label class="font-bold ml-2">Jenis</label>
+            <select name="jenis" class="clay-input w-full px-3.5 py-2.5 mt-1">
+              <option value="pinjaman" ${r.jenis==='pinjaman'?'selected':''}>Pinjaman</option>
+              <option value="angsuran" ${r.jenis==='angsuran'?'selected':''}>Angsuran</option>
+            </select>
           </div>
-          <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Nominal (Rp)</label>
-            <input type="number" name="nominalPinjaman" value="" min="1" required placeholder="Masukkan nominal..." class="clay-input w-full px-4 py-2.5 text-sm font-extrabold text-ink" />
-          </div>
-          <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Keterangan / Angsuran Ke-</label>
-            <input type="text" name="keterangan" value="${esc(r.keterangan || '')}" class="clay-input w-full px-4 py-2.5 text-xs" />
-          </div>
+          <div><label class="font-bold ml-2">Nominal (Rp)</label><input type="number" name="nominal" value="${Number(r.nominal || 0)}" min="1" required class="clay-input w-full px-3.5 py-2.5 mt-1 font-extrabold"/></div>
+          <div><label class="font-bold ml-2">Keterangan</label><input name="keterangan" value="${esc(r.keterangan || '')}" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="window._openDetailPinjaman('${pinjamanId}')" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
+            <button type="button" onclick="window._openDetailPinjaman('${pinjamanId}')" class="clay-btn-soft px-4 py-2 font-bold">Kembali</button>
             <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan Perubahan</button>
           </div>
         </form>
@@ -2556,26 +3163,28 @@
 
       document.getElementById('form-edit-riwayat-pj').onsubmit = async (e) => {
         e.preventDefault();
-        const fd = new FormData(e.target);
-        const riwayatBaru = p.riwayat.map(x => x.id === riwayatId ? {
-          ...x,
-          tanggal: fd.get('tanggal') || x.tanggal,
-          nominal: Number(fd.get('nominal') || 0),
-          keterangan: (fd.get('keterangan') || '').trim()
-        } : x);
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        const nominalBaru = Number(fd.nominal || 0);
+        if (nominalBaru <= 0) return showToast('Nominal harus lebih dari 0', 'error');
 
+        const riwayatBaru = riwayat.map(item =>
+          item.id === riwayatId
+            ? { ...item, tanggal: fd.tanggal, jenis: fd.jenis, nominal: nominalBaru, keterangan: (fd.keterangan || '').trim() }
+            : item
+        );
         const totalPinjam = riwayatBaru.filter(x => x.jenis === 'pinjaman').reduce((a, b) => a + Number(b.nominal || 0), 0);
-        const totalTerbayar = riwayatBaru.filter(x => x.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
-        const sisaBaru = Math.max(0, totalPinjam - totalTerbayar);
+        const totalBayar = riwayatBaru.filter(x => x.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const sisaBaru = Math.max(0, totalPinjam - totalBayar);
 
         await dbUpdate('pinjaman_warga', pinjamanId, {
-          riwayat: riwayatBaru,
           nominalPinjaman: totalPinjam,
-          totalTerbayar,
+          totalTerbayar: totalBayar,
           sisaPinjaman: sisaBaru,
-          status: sisaBaru <= 0 ? 'lunas' : 'aktif'
+          status: sisaBaru <= 0 ? 'lunas' : 'aktif',
+          riwayat: riwayatBaru
         });
-        showToast('Riwayat transaksi diperbarui!');
+        showToast('Riwayat pinjaman berhasil diperbarui!');
+        await navigateTo('pinjaman', true);
         window._openDetailPinjaman(pinjamanId);
       };
     };
@@ -2583,856 +3192,277 @@
     window._delRiwayatPinjaman = async (pinjamanId, riwayatId) => {
       const list = await dbGetAll('pinjaman_warga');
       const p = list.find(x => x.id === pinjamanId);
-      if (!p || !Array.isArray(p.riwayat)) return;
-
-      const riwayatBaru = p.riwayat.filter(x => x.id !== riwayatId);
+      if (!p) return;
+      const riwayat = Array.isArray(p.riwayat) ? p.riwayat : [];
+      const riwayatBaru = riwayat.filter(item => item.id !== riwayatId);
       const totalPinjam = riwayatBaru.filter(x => x.jenis === 'pinjaman').reduce((a, b) => a + Number(b.nominal || 0), 0);
-      const totalTerbayar = riwayatBaru.filter(x => x.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
-      const sisaBaru = Math.max(0, totalPinjam - totalTerbayar);
+      const totalBayar = riwayatBaru.filter(x => x.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const sisaBaru = Math.max(0, totalPinjam - totalBayar);
 
       await dbUpdate('pinjaman_warga', pinjamanId, {
-        riwayat: riwayatBaru,
         nominalPinjaman: totalPinjam,
-        totalTerbayar,
+        totalTerbayar: totalBayar,
         sisaPinjaman: sisaBaru,
-        status: sisaBaru <= 0 ? 'lunas' : 'aktif'
+        status: sisaBaru <= 0 ? 'lunas' : 'aktif',
+        riwayat: riwayatBaru
       });
-      showToast('Riwayat transaksi dihapus', 'info');
+      showToast('Riwayat pinjaman dihapus', 'info');
+      await navigateTo('pinjaman', true);
       window._openDetailPinjaman(pinjamanId);
     };
 
-    window._openTerimaAngsuran = async (id) => {
-      const [list, wargaList] = await Promise.all([dbGetAll('pinjaman_warga'), dbGetAll('warga')]);
+    window._openTambahPinjaman = async (id) => {
+      const list = await dbGetAll('pinjaman_warga');
       const p = list.find(x => x.id === id);
       if (!p) return showToast('Data pinjaman tidak ditemukan', 'error');
-      const w = wargaList.find(x => x.id === p.wargaId);
-      const nama = p.namaWarga || w?.namaLengkap || 'Warga';
-      const blok = p.noRumah || w?.noRumah || '-';
-      const sisa = Number(p.sisaPinjaman ?? p.nominalPinjaman ?? 0);
       const today = new Date().toISOString().slice(0, 10);
+      const riwayat = Array.isArray(p.riwayat) ? p.riwayat : [];
 
-      openModal(`Terima Angsuran - ${nama}`, `
-        <form id="form-terima-angsuran" class="space-y-4 text-xs">
-          <div class="p-3.5 rounded-[18px] bg-[#E3F5EA]/80 border border-[#A8D5BA]/60 flex items-center justify-between gap-2 text-[#166534]">
-            <div>
-              <p class="font-extrabold">${esc(nama)} (Blok ${esc(blok)})</p>
-              <p class="text-[11px] opacity-85">Sisa hutang saat ini: <b>${fmtRp(sisa)}</b></p>
-            </div>
-            <i data-lucide="hand-coins" class="w-5 h-5 shrink-0"></i>
-          </div>
-
+      openModal(`Beri Pinjaman Baru - ${p.namaWarga}`, `
+        <form id="form-tambah-pinjaman" class="space-y-4 text-xs">
           <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Tanggal Angsuran</label>
-            <input type="date" name="tanggal" value="${today}" required class="clay-input w-full px-4 py-2.5 text-xs font-medium" />
+            <label class="font-bold ml-2">Tanggal Pinjaman</label>
+            <input type="date" name="tanggal" value="${today}" required class="clay-input w-full px-3.5 py-2.5 mt-1" />
           </div>
-
           <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Nominal Angsuran (Rp)</label>
-            <input type="number" name="nominal" value="" min="1" required placeholder="Masukkan nominal angsuran..." class="clay-input w-full px-4 py-2.5 text-sm font-extrabold text-ink" />
+            <label class="font-bold ml-2">Nominal Pinjaman (Rp)</label>
+            <input type="number" name="nominal" value="" min="1" required placeholder="Masukkan nominal pinjaman..." class="clay-input w-full px-3.5 py-2.5 mt-1 font-extrabold" />
           </div>
-
           <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Keterangan</label>
-            <textarea name="keterangan" rows="2" placeholder="Opsional..." class="clay-textarea w-full px-4 py-2.5 text-xs"></textarea>
+            <label class="font-bold ml-2">Keterangan</label>
+            <input name="keterangan" value="Pinjaman" placeholder="Contoh: Pinjaman baru" class="clay-input w-full px-3.5 py-2.5 mt-1" />
           </div>
-
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="window._openDetailPinjaman('${p.id}')" class="clay-btn-soft px-4 py-2 font-bold">Kembali</button>
-            <button type="submit" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-extrabold shadow-md hover:brightness-105 transition inline-flex items-center gap-1.5">
-              <i data-lucide="check-circle" class="w-4 h-4"></i> Simpan Angsuran
-            </button>
+            <button type="button" onclick="window._openDetailPinjaman('${id}')" class="clay-btn-soft px-4 py-2 font-bold">Kembali</button>
+            <button type="submit" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#E11D48] text-white font-extrabold shadow-md hover:brightness-105 transition">Simpan Pinjaman</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('form-tambah-pinjaman').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        const nominal = Number(fd.nominal || 0);
+        if (nominal <= 0) return showToast('Nominal pinjaman harus lebih dari 0', 'error');
+
+        const baseRiwayat = riwayat.length > 0 ? [...riwayat] : [{
+          id: 'rpj_init_' + Date.now(),
+          tanggal: p.tanggalPengajuan || today,
+          jenis: 'pinjaman',
+          nominal: Number(p.nominalPinjaman || 0),
+          keterangan: p.keperluan || 'Pinjaman'
+        }];
+        baseRiwayat.push({
+          id: 'rpj_' + Date.now(),
+          tanggal: fd.tanggal || today,
+          jenis: 'pinjaman',
+          nominal,
+          keterangan: (fd.keterangan || '').trim() || 'Pinjaman'
+        });
+
+        const totalPinjam = baseRiwayat.filter(x => x.jenis === 'pinjaman').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const totalBayar = baseRiwayat.filter(x => x.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const sisaBaru = Math.max(0, totalPinjam - totalBayar);
+
+        await dbUpdate('pinjaman_warga', id, {
+          nominalPinjaman: nominal,
+          totalTerbayar: totalBayar,
+          sisaPinjaman: sisaBaru,
+          status: sisaBaru <= 0 ? 'lunas' : 'aktif',
+          riwayat: baseRiwayat
+        });
+        showToast(`Pinjaman ${fmtRp(nominal)} berhasil dicatat!`);
+        await navigateTo('pinjaman', true);
+        window._openDetailPinjaman(id);
+      };
+    };
+
+    window._openFormPinjaman = async () => {
+      const wargaList = await dbGetAll('warga');
+      const today = new Date().toISOString().slice(0, 10);
+      openModal('Catat Peminjam Baru', `
+        <form id="form-pinjaman-baru" class="space-y-4 text-xs">
+          <div>
+            <label class="font-bold ml-2">Pilih Warga</label>
+            <select name="wargaId" required class="clay-input w-full px-3.5 py-2.5 mt-1">
+              ${wargaList.map(w => `<option value="${esc(w.id)}">${esc(w.namaLengkap)} (${esc(w.noRumah || '-')})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="font-bold ml-2">Tanggal Pinjaman</label>
+            <input type="date" name="tanggalPengajuan" value="${today}" required class="clay-input w-full px-3.5 py-2.5 mt-1" />
+          </div>
+          <div>
+            <label class="font-bold ml-2">Nominal Pinjaman (Rp)</label>
+            <input type="number" name="nominalPinjaman" value="" min="1" required placeholder="Masukkan nominal pinjaman..." class="clay-input w-full px-3.5 py-2.5 mt-1 font-extrabold" />
+          </div>
+          <div>
+            <label class="font-bold ml-2">Keperluan</label>
+            <input name="keperluan" placeholder="Contoh: Modal usaha / kebutuhan mendadak" class="clay-input w-full px-3.5 py-2.5 mt-1" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
+            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan Pinjaman</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('form-pinjaman-baru').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        const w = wargaList.find(x => x.id === fd.wargaId);
+        if (!w) return;
+        const nominal = Number(fd.nominalPinjaman || 0);
+        if (nominal <= 0) return showToast('Nominal pinjaman harus lebih dari 0', 'error');
+        const tgl = fd.tanggalPengajuan || today;
+        await dbAdd('pinjaman_warga', {
+          wargaId: w.id,
+          namaWarga: w.namaLengkap,
+          noRumah: w.noRumah || '-',
+          tanggalPengajuan: tgl,
+          nominalPinjaman: nominal,
+          totalTerbayar: 0,
+          sisaPinjaman: nominal,
+          keperluan: (fd.keperluan || '').trim() || 'Pinjaman',
+          status: 'aktif',
+          riwayat: [{
+            id: 'rpj_' + Date.now(),
+            tanggal: tgl,
+            jenis: 'pinjaman',
+            nominal,
+            keterangan: (fd.keperluan || '').trim() || 'Pinjaman'
+          }]
+        });
+        showToast('Pinjaman baru berhasil dicatat!');
+        closeModal();
+        navigateTo('pinjaman', true);
+      };
+    };
+
+    window._openTerimaAngsuran = async (id) => {
+      const list = await dbGetAll('pinjaman_warga');
+      const p = list.find(x => x.id === id);
+      if (!p) return showToast('Data pinjaman tidak ditemukan', 'error');
+      const today = new Date().toISOString().slice(0, 10);
+      const riwayat = Array.isArray(p.riwayat) ? p.riwayat : [];
+      const totalPinjamRiwayat = riwayat.filter(r => r.jenis === 'pinjaman').reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const totalBayarRiwayat = riwayat.filter(r => r.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const nominalDasar = totalPinjamRiwayat > 0 ? totalPinjamRiwayat : Number(p.nominalPinjaman || 0);
+      const totalTerbayarSaatIni = riwayat.length > 0 ? totalBayarRiwayat : Number(p.totalTerbayar || 0);
+      const sisaSaatIni = Math.max(0, nominalDasar - totalTerbayarSaatIni);
+
+      openModal(`Terima Angsuran - ${p.namaWarga}`, `
+        <form id="form-terima-angsuran" class="space-y-4 text-xs">
+          <div class="p-3 rounded-[16px] bg-[#F8F2F0] flex justify-between items-center">
+            <span class="text-muted font-bold">Sisa Hutang Saat Ini</span>
+            <span class="font-extrabold text-[#DC2626]">${fmtRp(sisaSaatIni)}</span>
+          </div>
+          <div>
+            <label class="font-bold ml-2">Tanggal Angsuran</label>
+            <input type="date" name="tanggal" value="${today}" required class="clay-input w-full px-3.5 py-2.5 mt-1" />
+          </div>
+          <div>
+            <label class="font-bold ml-2">Nominal Angsuran (Rp)</label>
+            <input type="number" name="nominal" value="" min="1" required placeholder="Masukkan nominal angsuran..." class="clay-input w-full px-3.5 py-2.5 mt-1 font-extrabold" />
+          </div>
+          <div>
+            <label class="font-bold ml-2">Keterangan</label>
+            <input name="keterangan" value="Angsuran pinjaman" class="clay-input w-full px-3.5 py-2.5 mt-1" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="window._openDetailPinjaman('${id}')" class="clay-btn-soft px-4 py-2 font-bold">Kembali</button>
+            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan Angsuran</button>
           </div>
         </form>
       `);
 
       document.getElementById('form-terima-angsuran').onsubmit = async (e) => {
         e.preventDefault();
-        const fd = new FormData(e.target);
-        const tanggal = fd.get('tanggal') || today;
-        const bayar = Number(fd.get('nominal') || 0);
-        const ket = (fd.get('keterangan') || '').trim();
-        if (bayar <= 0) return showToast('Nominal angsuran harus lebih dari 0', 'error');
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        const nominal = Number(fd.nominal || 0);
+        if (nominal <= 0) return showToast('Nominal angsuran harus lebih dari 0', 'error');
 
-        const riwayatLama = Array.isArray(p.riwayat) ? p.riwayat : [];
-        const riwayatBaru = [
-          ...riwayatLama,
-          {
-            id: 'rw_' + Date.now(),
-            tanggal,
-            jenis: 'angsuran',
-            nominal: bayar,
-            keterangan: ket || String(riwayatLama.length + 1)
-          }
-        ];
-
-        const totalTerbayarBaru = Number(p.totalTerbayar || 0) + bayar;
-        const sisaBaru = Math.max(0, Number(p.nominalPinjaman || 0) - totalTerbayarBaru);
-        const statusBaru = sisaBaru <= 0 ? 'lunas' : 'aktif';
-
-        await dbUpdate('pinjaman_warga', id, {
-          totalTerbayar: totalTerbayarBaru,
-          sisaPinjaman: sisaBaru,
-          status: statusBaru,
-          riwayat: riwayatBaru
+        const baseRiwayat = riwayat.length > 0 ? [...riwayat] : [{
+          id: 'rpj_init_' + Date.now(),
+          tanggal: p.tanggalPengajuan || today,
+          jenis: 'pinjaman',
+          nominal: nominalDasar,
+          keterangan: p.keperluan || 'Pinjaman'
+        }];
+        baseRiwayat.push({
+          id: 'rpj_' + Date.now(),
+          tanggal: fd.tanggal || today,
+          jenis: 'angsuran',
+          nominal,
+          keterangan: (fd.keterangan || '').trim() || 'Angsuran pinjaman'
         });
 
-        showToast(`Angsuran ${fmtRp(bayar)} dari ${nama} berhasil dicatat!`);
+        const totalPinjam = baseRiwayat.filter(x => x.jenis === 'pinjaman').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const totalBayar = baseRiwayat.filter(x => x.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const sisaBaru = Math.max(0, totalPinjam - totalBayar);
+
+        await dbUpdate('pinjaman_warga', id, {
+          nominalPinjaman: totalPinjam,
+          totalTerbayar: totalBayar,
+          sisaPinjaman: sisaBaru,
+          status: sisaBaru <= 0 ? 'lunas' : 'aktif',
+          riwayat: baseRiwayat
+        });
+        showToast(`Angsuran ${fmtRp(nominal)} berhasil dicatat!`);
+        await navigateTo('pinjaman', true);
         window._openDetailPinjaman(id);
       };
     };
 
     window._delPinjaman = async (id) => {
       await dbDelete('pinjaman_warga', id);
-      showToast('Data pinjaman dihapus', 'info');
+      showToast('Data pinjaman warga dihapus', 'info');
       navigateTo('pinjaman', true);
     };
 
-    window._openFormPinjaman = async (id = null, isNewLoan = false) => {
-      const [list, wargaList] = await Promise.all([
-        dbGetAll('pinjaman_warga'),
-        dbGetAll('warga')
-      ]);
-      const today = new Date().toISOString().slice(0, 10);
-      let p = {
-        wargaId: '',
-        namaWarga: '',
-        noRumah: '',
-        tanggalPengajuan: today,
-        nominalPinjaman: '',
-        tenorBulan: 1,
-        totalTerbayar: 0,
-        sisaPinjaman: 0,
-        keperluan: '',
-        status: 'aktif',
-        riwayat: []
-      };
-
-      if (id) {
-        const found = list.find(x => x.id === id);
-        if (found) {
-          const w = wargaList.find(x => x.id === found.wargaId);
-          p = {
-            ...p,
-            ...found,
-            namaWarga: found.namaWarga || w?.namaLengkap || '',
-            noRumah: found.noRumah || w?.noRumah || '',
-            nominalPinjaman: ''
-          };
-        }
-      }
-
-      openModal(id ? (isNewLoan ? 'Beri Pinjaman Baru' : 'Edit / Tambah Pinjaman') : 'Beri Pinjaman Baru', `
-        <form id="form-pinjaman" class="space-y-4 text-xs">
-          <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Tanggal</label>
-            <input type="date" name="tanggalPengajuan" value="${esc(isNewLoan ? today : (p.tanggalPengajuan || today))}" required class="clay-input w-full px-4 py-2.5 text-xs font-medium" />
-          </div>
-
-          <div class="relative ${id ? 'hidden' : ''}">
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Cari Nama Warga (Ketik untuk mencari)</label>
-            <input type="text" id="pj-cari-warga" autocomplete="off" placeholder="Ketik nama warga..." class="clay-input w-full px-4 py-2.5 text-xs" />
-            <div id="pj-warga-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-[18px] shadow-xl border border-ink/10 max-h-44 overflow-y-auto"></div>
-          </div>
-
-          <input type="hidden" id="pj-warga-id" name="wargaId" value="${esc(p.wargaId || '')}" />
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold text-inkSoft mb-1.5 ml-2">Nama</label>
-              <input type="text" id="pj-nama" name="namaWarga" value="${esc(p.namaWarga || '')}" required placeholder="Nama warga" ${id ? 'readonly' : ''} class="clay-input w-full px-4 py-2.5 text-xs font-bold text-ink ${id ? 'bg-[#EFE8E6]/80 cursor-not-allowed' : ''}" />
-            </div>
-            <div>
-              <label class="block font-bold text-inkSoft mb-1.5 ml-2">Blok</label>
-              <input type="text" id="pj-blok" name="noRumah" value="${esc(p.noRumah || '')}" placeholder="Contoh: A-01" ${id ? 'readonly' : ''} class="clay-input w-full px-4 py-2.5 text-xs font-bold text-ink ${id ? 'bg-[#EFE8E6]/80 cursor-not-allowed' : ''}" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Nominal (Rp)</label>
-            <input type="number" name="nominalPinjaman" value="" min="1" required placeholder="Masukkan nominal..." class="clay-input w-full px-4 py-2.5 text-sm font-extrabold text-ink" />
-          </div>
-
-          <div>
-            <label class="block font-bold text-inkSoft mb-1.5 ml-2">Keterangan</label>
-            <textarea name="keperluan" rows="2" placeholder="Opsional..." class="clay-textarea w-full px-4 py-2.5 text-xs">${isNewLoan ? '' : esc(p.keperluan || '')}</textarea>
-          </div>
-
-          <button type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#E11D48] text-white text-sm font-extrabold shadow-lg shadow-rose-500/25 hover:brightness-105 active:scale-[0.98] transition">
-            Simpan Transaksi
-          </button>
-        </form>
-      `);
-
-      // Autocomplete pencarian warga
-      const cariInput = document.getElementById('pj-cari-warga');
-      const sugBox = document.getElementById('pj-warga-suggestions');
-      const hiddenId = document.getElementById('pj-warga-id');
-      const namaInput = document.getElementById('pj-nama');
-      const blokInput = document.getElementById('pj-blok');
-
-      if (cariInput && sugBox) {
-        cariInput.oninput = (e) => {
-          const q = (e.target.value || '').toLowerCase().trim();
-          if (!q) {
-            sugBox.classList.add('hidden');
-            sugBox.innerHTML = '';
-            return;
-          }
-          const matches = wargaList.filter(w =>
-            `${w.namaLengkap || ''} ${w.noRumah || ''}`.toLowerCase().includes(q)
-          );
-          if (matches.length === 0) {
-            sugBox.innerHTML = '<div class="px-4 py-2.5 text-xs text-muted">Warga tidak ditemukan</div>';
-          } else {
-            sugBox.innerHTML = matches.map(w => `
-              <button type="button" data-id="${esc(w.id)}" data-nama="${esc(w.namaLengkap)}" data-blok="${esc(w.noRumah || '-')}" class="w-full text-left px-4 py-2.5 hover:bg-[#EAE2FB]/60 transition border-b border-ink/5 last:border-0 flex items-center justify-between gap-2">
-                <span class="font-bold text-ink">${esc(w.namaLengkap)}</span>
-                <span class="text-[11px] text-muted">Blok: ${esc(w.noRumah || '-')}</span>
-              </button>
-            `).join('');
-            sugBox.querySelectorAll('button[data-id]').forEach(btn => {
-              btn.onclick = () => {
-                hiddenId.value = btn.dataset.id;
-                namaInput.value = btn.dataset.nama;
-                blokInput.value = btn.dataset.blok;
-                cariInput.value = btn.dataset.nama;
-                sugBox.classList.add('hidden');
-              };
-            });
-          }
-          sugBox.classList.remove('hidden');
-        };
-      }
-
-      document.getElementById('form-pinjaman').onsubmit = async (e) => {
-        e.preventDefault();
-        const fd = Object.fromEntries(new FormData(e.target).entries());
-        const nominal = Number(fd.nominalPinjaman || 0);
-        if (nominal <= 0) return showToast('Nominal pinjaman harus lebih dari 0', 'error');
-        const tgl = fd.tanggalPengajuan || today;
-        const ket = (fd.keperluan || '').trim() || 'Pinjaman';
-
-        // Validasi: warga yang belum lunas tidak bisa pinjam lagi
-        if (!id) {
-          const namaInputLower = (fd.namaWarga || '').trim().toLowerCase();
-          const masihBelumLunas = list.find(x => {
-            const matchWarga = (fd.wargaId && x.wargaId === fd.wargaId) ||
-                               ((x.namaWarga || '').trim().toLowerCase() === namaInputLower);
-            const sisa = Number(x.sisaPinjaman ?? x.nominalPinjaman ?? 0);
-            return matchWarga && (x.status !== 'lunas' && sisa > 0);
-          });
-          if (masihBelumLunas) {
-            const sisaAktif = Number(masihBelumLunas.sisaPinjaman ?? masihBelumLunas.nominalPinjaman ?? 0);
-            return showToast(`${masihBelumLunas.namaWarga} belum lunas (sisa ${fmtRp(sisaAktif)}). Tidak dapat meminjam lagi!`, 'error');
-          }
-        }
-
-        if (id && isNewLoan) {
-          const riwayatLama = Array.isArray(p.riwayat) ? p.riwayat : [];
-          const riwayatBaru = [
-            ...riwayatLama,
-            {
-              id: 'rw_' + Date.now(),
-              tanggal: tgl,
-              jenis: 'pinjaman',
-              nominal,
-              keterangan: ket
-            }
-          ];
-          const totalPinjam = riwayatBaru.filter(x => x.jenis === 'pinjaman').reduce((a, b) => a + Number(b.nominal || 0), 0);
-          const totalTerbayar = riwayatBaru.filter(x => x.jenis === 'angsuran').reduce((a, b) => a + Number(b.nominal || 0), 0);
-          const sisaBaru = Math.max(0, totalPinjam - totalTerbayar);
-
-          await dbUpdate('pinjaman_warga', id, {
-            tanggalPengajuan: tgl,
-            nominalPinjaman: totalPinjam,
-            totalTerbayar,
-            sisaPinjaman: sisaBaru,
-            keperluan: ket,
-            status: sisaBaru <= 0 ? 'lunas' : 'aktif',
-            riwayat: riwayatBaru
-          });
-
-          showToast(`Pinjaman baru ${fmtRp(nominal)} berhasil ditambahkan!`);
-          window._openDetailPinjaman(id);
-          return;
-        }
-
-        const totalTerbayar = id ? Number(p.totalTerbayar || 0) : 0;
-        const sisaPinjaman = Math.max(0, nominal - totalTerbayar);
-        const payload = {
-          wargaId: fd.wargaId || '',
-          namaWarga: (fd.namaWarga || '').trim(),
-          noRumah: (fd.noRumah || '-').trim(),
-          tanggalPengajuan: tgl,
-          nominalPinjaman: nominal,
-          tenorBulan: Number(p.tenorBulan || 1),
-          totalTerbayar,
-          sisaPinjaman,
-          keperluan: ket,
-          status: sisaPinjaman <= 0 ? 'lunas' : 'aktif',
-          riwayat: id ? (Array.isArray(p.riwayat) ? p.riwayat : []) : [{
-            id: 'rw_' + Date.now(),
-            tanggal: tgl,
-            jenis: 'pinjaman',
-            nominal,
-            keterangan: ket
-          }]
-        };
-
-        if (id) await dbUpdate('pinjaman_warga', id, payload);
-        else await dbAdd('pinjaman_warga', payload);
-
-        showToast(id ? 'Data pinjaman berhasil diperbarui!' : 'Pinjaman baru berhasil disimpan!');
-        closeModal();
-        navigateTo('pinjaman', true);
-      };
-    };
-
-    window._openFormSlide = async (id = null) => {
-      let s = { judul: '', deskripsi: '', gambarUrl: 'https://placehold.co/1200x400/9A8AD9/FFFFFF?text=Slide+RT+02', urutan: 1 };
-      if (id) {
-        const list = await dbGetAll('slides_dashboard');
-        s = list.find(x => x.id === id) || s;
-      }
-      openModal(id ? 'Edit Slide Dashboard' : 'Tambah Slide Dashboard', `
-        <form id="form-slide" class="space-y-3 text-xs">
-          <div><label class="font-bold ml-2">Judul Slide (Opsional)</label><input name="judul" value="${esc(s.judul)}" placeholder="Contoh: Rapat Warga Bulanan" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
-          <div><label class="font-bold ml-2">Deskripsi Singkat (Opsional)</label><textarea name="deskripsi" rows="2" placeholder="Keterangan singkat yang tampil di atas gambar..." class="clay-textarea w-full px-3.5 py-2.5 mt-1">${esc(s.deskripsi)}</textarea></div>
-          
-          <div>
-            <label class="font-bold ml-2">Gambar Banner Slide</label>
-            <div class="mt-1 p-3 rounded-[18px] bg-[#F8F2F0] border border-white/80 space-y-2.5">
-              <div class="h-32 rounded-[14px] overflow-hidden bg-[#EAE2FB] relative">
-                <img id="slide-preview-img" src="${esc(s.gambarUrl)}" alt="Preview Slide" onerror="this.src='https://placehold.co/1200x400/9A8AD9/FFFFFF?text=Slide+RT+02'" class="w-full h-full object-cover" />
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <label class="clay-btn-primary px-3.5 py-2 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5">
-                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> Pilih dari HP / Komputer
-                  <input type="file" id="slide-file-input" accept="image/*" class="hidden" />
-                </label>
-                <button type="button" id="slide-clear-img" class="clay-btn-soft px-3 py-2 text-[11px] font-bold text-[#8F4A45] inline-flex items-center gap-1">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Gambar
-                </button>
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-muted mb-1 ml-1">Atau gunakan URL Gambar:</label>
-                <input id="slide-gambar-url" name="gambarUrl" value="${esc(s.gambarUrl)}" placeholder="https://..." class="clay-input w-full px-3.5 py-2 text-[11px]" />
-              </div>
-            </div>
-          </div>
-
-          <div><label class="font-bold ml-2">Urutan Tampil</label><input type="number" name="urutan" value="${Number(s.urutan || 1)}" min="1" class="clay-input w-full px-3.5 py-2.5 mt-1"/></div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
-            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan Slide</button>
-          </div>
-        </form>
-      `);
-
-      const fileInput = document.getElementById('slide-file-input');
-      const urlInput = document.getElementById('slide-gambar-url');
-      const previewImg = document.getElementById('slide-preview-img');
-      const clearBtn = document.getElementById('slide-clear-img');
-      const fallbackUrl = 'https://placehold.co/1200x400/9A8AD9/FFFFFF?text=Slide+RT+02';
-
-      if (fileInput) {
-        fileInput.onchange = (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          if (file.size > 2 * 1024 * 1024) {
-            showToast('Ukuran gambar maksimal 2MB agar penyimpanan lancar.', 'error');
-            e.target.value = '';
-            return;
-          }
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const dataUrl = ev.target.result;
-            urlInput.value = dataUrl;
-            previewImg.src = dataUrl;
-            showToast('Gambar berhasil dimuat dari perangkat!');
-          };
-          reader.readAsDataURL(file);
-        };
-      }
-
-      if (urlInput) {
-        urlInput.oninput = (e) => {
-          previewImg.src = e.target.value.trim() || fallbackUrl;
-        };
-      }
-
-      if (clearBtn) {
-        clearBtn.onclick = () => {
-          urlInput.value = fallbackUrl;
-          previewImg.src = fallbackUrl;
-          if (fileInput) fileInput.value = '';
-          showToast('Gambar direset ke default', 'info');
-        };
-      }
-
-      document.getElementById('form-slide').onsubmit = async (e) => {
-        e.preventDefault();
-        const fd = Object.fromEntries(new FormData(e.target).entries());
-        fd.judul = (fd.judul || '').trim();
-        fd.deskripsi = (fd.deskripsi || '').trim();
-        fd.gambarUrl = (fd.gambarUrl || '').trim() || fallbackUrl;
-        fd.urutan = Number(fd.urutan || 1);
-        if (id) await dbUpdate('slides_dashboard', id, fd);
-        else await dbAdd('slides_dashboard', fd);
-        showToast('Slide Dashboard berhasil disimpan!');
-        closeModal();
-        navigateTo('pengaturan', true);
-      };
-    };
-
-    window._delSlide = async (id) => {
-      await dbDelete('slides_dashboard', id);
-      showToast('Slide dihapus', 'info');
-      navigateTo('pengaturan', true);
-    };
-
-    async function renderPengaturan(container) {
-      const [cfgList, slides] = await Promise.all([
-        dbGetAll('pengaturan_rt'),
-        dbGetAll('slides_dashboard')
-      ]);
-      const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
-      const sortedSlides = (slides || []).sort((a, b) => Number(a.urutan || 0) - Number(b.urutan || 0));
-
-      container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- Ubah Password Akun -->
-          <div class="clay-card p-5 space-y-4">
-            <div>
-              <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
-                <i data-lucide="key-round" class="w-4 h-4 text-[#7C6AC4]"></i> Keamanan Akun
-              </h3>
-              <p class="text-[11px] text-muted mt-0.5">Ubah password login untuk akun <b>${esc(currentUser?.nama || '')}</b></p>
-            </div>
-            <form id="form-ubah-password" class="space-y-3 text-xs">
-              <div>
-                <label class="font-bold ml-2">Password Baru</label>
-                <div class="relative mt-1">
-                  <input type="password" id="new-warga-password" required placeholder="Masukkan password baru" class="clay-input w-full pl-4 pr-11 py-2.5 text-xs" />
-                  <button type="button" onclick="window.togglePasswordVisibility('new-warga-password', this)" class="w-9 h-9 rounded-full flex items-center justify-center text-muted hover:text-[#7C6AC4] absolute right-1 top-1/2 -translate-y-1/2 transition" title="Lihat / Sembunyikan Password">
-                    <i data-lucide="eye" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
-              <button type="submit" class="clay-btn-primary px-5 py-2.5 text-xs font-bold flex items-center gap-1.5">
-                <i data-lucide="save" class="w-4 h-4"></i> Simpan Password Baru
-              </button>
-            </form>
-          </div>
-
-          <!-- Profil RT -->
-          <div class="clay-card p-5 space-y-4">
-            <div>
-              <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
-                <i data-lucide="home" class="w-4 h-4 text-[#7C6AC4]"></i> Profil &amp; Pengaturan RT
-              </h3>
-              <p class="text-[11px] text-muted mt-0.5">${isAdmin() ? 'Perbarui informasi lingkungan RT.' : 'Informasi pengurus &amp; sekretariat RT.'}</p>
-            </div>
-            <form id="form-pengaturan-rt" class="space-y-3 text-xs">
-              <div><label class="font-bold ml-2">Nama RT / RW</label><input name="namaRt" value="${esc(cfg.namaRt)}" ${!isAdmin()?'disabled':''} class="clay-input w-full px-3.5 py-2.5 mt-1" /></div>
-              <div><label class="font-bold ml-2">Ketua RT</label><input name="ketuaRt" value="${esc(cfg.ketuaRt)}" ${!isAdmin()?'disabled':''} class="clay-input w-full px-3.5 py-2.5 mt-1" /></div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="font-bold ml-2">Bendahara 1</label><input name="namaBendahara1" value="${esc(cfg.namaBendahara1)}" ${!isAdmin()?'disabled':''} class="clay-input w-full px-3.5 py-2.5 mt-1" /></div>
-                <div><label class="font-bold ml-2">Bendahara 2</label><input name="namaBendahara2" value="${esc(cfg.namaBendahara2)}" ${!isAdmin()?'disabled':''} class="clay-input w-full px-3.5 py-2.5 mt-1" /></div>
-              </div>
-              <div><label class="font-bold ml-2">Nominal Iuran Default (Rp)</label><input type="number" name="nominalIuranDefault" value="${Number(cfg.nominalIuranDefault || 50000)}" ${!isAdmin()?'disabled':''} class="clay-input w-full px-3.5 py-2.5 mt-1" /></div>
-              <div><label class="font-bold ml-2">Alamat Sekretariat</label><input name="alamatSekretariat" value="${esc(cfg.alamatSekretariat)}" ${!isAdmin()?'disabled':''} class="clay-input w-full px-3.5 py-2.5 mt-1" /></div>
-              ${isAdmin() ? `<button type="submit" class="clay-btn-primary px-5 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan</button>` : ''}
-            </form>
-          </div>
-        </div>
-
-        ${isAdmin() ? `
-        <div class="clay-card p-5 space-y-5">
-          <div>
-            <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
-              <i data-lucide="images" class="w-4 h-4 text-[#7C6AC4]"></i> Pengaturan Gambar Slide
-            </h3>
-            <p class="text-[11px] text-muted mt-0.5">Upload gambar slide langsung dari galeri HP atau komputer untuk tampil di Dashboard.</p>
-          </div>
-
-          <!-- Form Upload Gambar Slide Baru (Inline) -->
-          <form id="form-upload-slide-inline" class="p-4 sm:p-5 rounded-[22px] bg-[#F8F2F0] border border-white/80 space-y-4">
-            <h4 class="text-xs font-extrabold text-[#5B4D96] flex items-center gap-1.5">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Gambar Slide Baru
-            </h4>
-
-            <div class="space-y-1.5">
-              <label class="block text-[10px] font-extrabold text-inkSoft uppercase tracking-wide ml-1">Pilih Gambar (Galeri HP / Komputer)</label>
-              <div class="clay-input px-2 py-2 flex items-center gap-3">
-                <label class="px-4 py-1.5 rounded-full bg-[#EAE2FB] text-[#5B4D96] text-xs font-bold cursor-pointer hover:brightness-95 transition shrink-0">
-                  Pilih File
-                  <input type="file" id="inline-slide-file" accept="image/*" class="hidden" />
-                </label>
-                <span id="inline-slide-filename" class="text-xs text-muted truncate">Tidak ada file yang dipilih</span>
-              </div>
-              <div id="inline-slide-preview-wrap" class="hidden mt-2">
-                <img id="inline-slide-preview" src="" alt="Preview" class="h-28 w-auto rounded-[14px] object-cover border border-white shadow-sm" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div>
-                <label class="block text-[10px] font-extrabold text-inkSoft uppercase tracking-wide ml-1 mb-1">Pitutur Jawa / Judul (Opsional)</label>
-                <input id="inline-slide-judul" type="text" placeholder="Contoh: Urip Iku Urup" class="clay-input w-full px-3.5 py-2.5 text-xs" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-extrabold text-inkSoft uppercase tracking-wide ml-1 mb-1">Arti / Sub-Judul (Opsional)</label>
-                <input id="inline-slide-deskripsi" type="text" placeholder="Contoh: Hidup itu hendaknya memberi manfaat" class="clay-input w-full px-3.5 py-2.5 text-xs" />
-              </div>
-            </div>
-
-            <div class="flex justify-end">
-              <button type="submit" class="clay-btn-primary px-5 py-2.5 text-xs font-bold inline-flex items-center gap-2">
-                <i data-lucide="cloud-upload" class="w-4 h-4"></i> Upload Slide
-              </button>
-            </div>
-          </form>
-
-          <!-- Daftar Slide Aktif -->
-          <div class="space-y-2.5">
-            <h4 class="text-xs font-extrabold text-ink flex items-center gap-1.5">
-              <i data-lucide="list" class="w-3.5 h-3.5 text-[#7C6AC4]"></i> Daftar Slide Aktif
-            </h4>
-            <div class="space-y-2.5">
-              ${sortedSlides.map(sl => `
-                <div class="p-3 rounded-[20px] bg-[#FCF8F7] border border-ink/5 shadow-sm flex items-center justify-between gap-3.5">
-                  <div class="flex items-center gap-3.5 min-w-0">
-                    <img src="${esc(sl.gambarUrl)}" alt="${esc(sl.judul)}" onerror="this.src='https://placehold.co/320x180/9A8AD9/FFFFFF?text=Slide+RT+02'" class="w-24 h-14 rounded-[12px] object-cover shrink-0 bg-[#EAE2FB]" />
-                    <div class="min-w-0">
-                      <p class="text-xs font-extrabold text-ink truncate">${esc(sl.namaFile || sl.judul || 'Slide Dashboard')}</p>
-                      ${sl.judul ? `<p class="text-[11px] font-semibold italic text-[#7C6AC4] truncate mt-0.5">"${esc(sl.judul)}"</p>` : ''}
-                      ${sl.deskripsi ? `<p class="text-[10px] text-muted truncate mt-0.5">${esc(sl.deskripsi)}</p>` : ''}
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="window._openFormSlide('${sl.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#5B4D96] hover:bg-[#EAE2FB] transition">
-                      Edit
-                    </button>
-                    <button onclick="window._delSlide('${sl.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#B0413E] hover:bg-[#FDE2E0] transition">
-                      Hapus
-                    </button>
-                  </div>
-                </div>
-              `).join('') || '<p class="text-xs text-muted text-center py-6 rounded-[18px] bg-[#F8F2F0]">Belum ada slide aktif.</p>'}
-            </div>
-          </div>
-        </div>
-        ` : ''}
-      `;
-
-      const formInlineSlide = document.getElementById('form-upload-slide-inline');
-      if (formInlineSlide) {
-        const fileEl = document.getElementById('inline-slide-file');
-        const fnameEl = document.getElementById('inline-slide-filename');
-        const prevWrap = document.getElementById('inline-slide-preview-wrap');
-        const prevImg = document.getElementById('inline-slide-preview');
-        let uploadedDataUrl = '';
-        let uploadedFileName = '';
-
-        // Kompres gambar otomatis agar aman disimpan di localStorage
-        const compressImageFile = (file, maxWidth = 1000, quality = 0.72) => {
-          return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
-            reader.onload = (ev) => {
-              const img = new Image();
-              img.onerror = () => reject(new Error('Format gambar tidak didukung.'));
-              img.onload = () => {
-                let w = img.width;
-                let h = img.height;
-                if (w > maxWidth) {
-                  h = Math.round((h * maxWidth) / w);
-                  w = maxWidth;
-                }
-                const canvas = document.createElement('canvas');
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, w, h);
-                resolve(canvas.toDataURL('image/jpeg', quality));
-              };
-              img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
-          });
-        };
-
-        fileEl.onchange = async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) {
-            fnameEl.textContent = 'Tidak ada file yang dipilih';
-            prevWrap.classList.add('hidden');
-            uploadedDataUrl = '';
-            uploadedFileName = '';
-            return;
-          }
-          if (!file.type.startsWith('image/')) {
-            showToast('Harap pilih file gambar (JPG, PNG, atau WEBP).', 'error');
-            e.target.value = '';
-            return;
-          }
-          uploadedFileName = file.name;
-          fnameEl.textContent = `${file.name} (memproses...)`;
-          try {
-            uploadedDataUrl = await compressImageFile(file);
-            fnameEl.textContent = file.name;
-            prevImg.src = uploadedDataUrl;
-            prevWrap.classList.remove('hidden');
-            showToast('Gambar siap diupload!', 'info');
-          } catch (err) {
-            uploadedDataUrl = '';
-            uploadedFileName = '';
-            fnameEl.textContent = 'Tidak ada file yang dipilih';
-            prevWrap.classList.add('hidden');
-            showToast(err.message || 'Gagal memproses gambar.', 'error');
-          }
-        };
-
-        formInlineSlide.onsubmit = async (e) => {
-          e.preventDefault();
-          const judul = document.getElementById('inline-slide-judul').value.trim();
-          const deskripsi = document.getElementById('inline-slide-deskripsi').value.trim();
-          if (!uploadedDataUrl) {
-            return showToast('Pilih gambar dari HP atau komputer terlebih dahulu!', 'error');
-          }
-          try {
-            await dbAdd('slides_dashboard', {
-              namaFile: uploadedFileName || 'gambar-slide.jpg',
-              judul: judul || uploadedFileName || 'Slide RT 02',
-              deskripsi,
-              gambarUrl: uploadedDataUrl,
-              urutan: sortedSlides.length + 1
-            });
-            showToast('Gambar slide berhasil diupload!');
-            navigateTo('pengaturan', true);
-          } catch (err) {
-            console.error(err);
-          }
-        };
-      }
-
-      const formCfg = document.getElementById('form-pengaturan-rt');
-      if (formCfg && isAdmin()) {
-        formCfg.onsubmit = async (e) => {
-          e.preventDefault();
-          const fd = Object.fromEntries(new FormData(e.target).entries());
-          fd.nominalIuranDefault = Number(fd.nominalIuranDefault || 50000);
-          await dbUpdate('pengaturan_rt', cfg.id || 'config_utama', fd);
-          document.getElementById('sidebar-rt-name').textContent = fd.namaRt || 'RT 02 / RW 05';
-          showToast('Pengaturan RT berhasil disimpan!');
-        };
-      }
-
-      const formPw = document.getElementById('form-ubah-password');
-      if (formPw) {
-        formPw.onsubmit = async (e) => {
-          e.preventDefault();
-          const newPw = (document.getElementById('new-warga-password')?.value || '').trim();
-          if (newPw.length < 4) return showToast('Password minimal 4 karakter.', 'error');
-          if (currentUser?.role === 'warga' && currentUser?.id) {
-            await dbUpdate('warga', currentUser.id, { password: newPw });
-          }
-          formPw.reset();
-          showToast('Password baru berhasil disimpan!');
-        };
-      }
-    }
-
-    // =========================================================================
-    // 15. HANDLER EDIT & HAPUS KAS RT DAN IURAN WARGA
-    // =========================================================================
-    window._openFormKas = async (id = null) => {
-      const today = new Date().toISOString().slice(0, 10);
-      let k = {
-        bendahara: 'Bendahara 1',
-        tanggal: today,
-        jenis: 'masuk',
-        kategori: 'Iuran Bulanan',
-        nominal: 50000,
-        keterangan: '',
-        dicatatOleh: currentUser?.nama || 'Admin RT 02'
-      };
-      if (id) {
-        const list = await dbGetAll('kas_transaksi');
-        k = list.find(x => x.id === id) || k;
-      }
-
-      openModal(id ? 'Edit Transaksi Kas RT' : 'Catat Transaksi Kas RT', `
-        <form id="form-kas" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div>
-            <label class="font-bold ml-2">Pemegang Kas</label>
-            <select name="bendahara" class="clay-input w-full px-3.5 py-2.5 mt-1">
-              <option value="Bendahara 1" ${k.bendahara==='Bendahara 1'?'selected':''}>Bendahara 1</option>
-              <option value="Bendahara 2" ${k.bendahara==='Bendahara 2'?'selected':''}>Bendahara 2</option>
-            </select>
-          </div>
-          <div>
-            <label class="font-bold ml-2">Jenis Transaksi</label>
-            <select name="jenis" class="clay-input w-full px-3.5 py-2.5 mt-1">
-              <option value="masuk" ${k.jenis==='masuk'?'selected':''}>Pemasukan (+)</option>
-              <option value="keluar" ${k.jenis==='keluar'?'selected':''}>Pengeluaran (-)</option>
-            </select>
-          </div>
-          <div>
-            <label class="font-bold ml-2">Tanggal</label>
-            <input type="date" name="tanggal" value="${esc(k.tanggal || today)}" required class="clay-input w-full px-3.5 py-2.5 mt-1" />
-          </div>
-          <div>
-            <label class="font-bold ml-2">Nominal (Rp)</label>
-            <input type="number" name="nominal" value="${Number(k.nominal || 0)}" min="1" required class="clay-input w-full px-3.5 py-2.5 mt-1" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="font-bold ml-2">Kategori</label>
-            <input name="kategori" value="${esc(k.kategori)}" required placeholder="Contoh: Iuran Bulanan, Kebersihan, Kas Sosial" class="clay-input w-full px-3.5 py-2.5 mt-1" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="font-bold ml-2">Keterangan</label>
-            <textarea name="keterangan" rows="2" placeholder="Catatan transaksi..." class="clay-textarea w-full px-3.5 py-2.5 mt-1">${esc(k.keterangan)}</textarea>
-          </div>
-          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
-            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan Transaksi</button>
-          </div>
-        </form>
-      `);
-
-      document.getElementById('form-kas').onsubmit = async (e) => {
-        e.preventDefault();
-        const fd = Object.fromEntries(new FormData(e.target).entries());
-        fd.nominal = Number(fd.nominal || 0);
-        fd.dicatatOleh = currentUser?.nama || 'Admin RT 02';
-        if (id) await dbUpdate('kas_transaksi', id, fd);
-        else await dbAdd('kas_transaksi', fd);
-        showToast(id ? 'Transaksi kas berhasil diperbarui!' : 'Transaksi kas berhasil dicatat!');
-        closeModal();
-        navigateTo('kas', true);
-      };
-    };
-
-    window._delKas = async (id) => {
-      await dbDelete('kas_transaksi', id);
-      showToast('Transaksi kas dihapus', 'info');
-      navigateTo('kas', true);
-    };
-
-    window._openFormIuran = async (id = null) => {
-      const [wargaList, iuranList, cfgList] = await Promise.all([
-        dbGetAll('warga'),
-        dbGetAll('iuran_warga'),
-        dbGetAll('pengaturan_rt')
-      ]);
-      const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
-      let item = {
-        wargaId: wargaList[0]?.id || '',
-        namaWarga: wargaList[0]?.namaLengkap || '',
-        noRumah: wargaList[0]?.noRumah || '',
-        bulan: 'Desember 2026',
-        nominal: Number(cfg.nominalIuranDefault || 50000),
-        status: 'Belum',
-        tanggalBayar: '',
-        bendahara: 'Bendahara 1'
-      };
-      if (id) {
-        item = iuranList.find(x => x.id === id) || item;
-      }
-
-      openModal(id ? 'Edit Iuran Warga' : 'Catat Iuran Warga', `
-        <form id="form-iuran" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="sm:col-span-2">
-            <label class="font-bold ml-2">Warga</label>
-            <select name="wargaId" class="clay-input w-full px-3.5 py-2.5 mt-1">
-              ${wargaList.map(w => `<option value="${esc(w.id)}" ${item.wargaId===w.id?'selected':''}>${esc(w.namaLengkap)} (${esc(w.noRumah || '-')})</option>`).join('')}
-            </select>
-          </div>
-          <div>
-            <label class="font-bold ml-2">Bulan / Periode</label>
-            <input name="bulan" value="${esc(item.bulan)}" required placeholder="Contoh: Januari 2027" class="clay-input w-full px-3.5 py-2.5 mt-1" />
-          </div>
-          <div>
-            <label class="font-bold ml-2">Nominal (Rp)</label>
-            <input type="number" name="nominal" value="${Number(item.nominal || 50000)}" min="0" required class="clay-input w-full px-3.5 py-2.5 mt-1" />
-          </div>
-          <div>
-            <label class="font-bold ml-2">Status Pembayaran</label>
-            <select name="status" class="clay-input w-full px-3.5 py-2.5 mt-1">
-              <option value="Belum" ${item.status!=='Lunas'?'selected':''}>Belum</option>
-              <option value="Lunas" ${item.status==='Lunas'?'selected':''}>Lunas</option>
-            </select>
-          </div>
-          <div>
-            <label class="font-bold ml-2">Bendahara</label>
-            <select name="bendahara" class="clay-input w-full px-3.5 py-2.5 mt-1">
-              <option value="Bendahara 1" ${item.bendahara==='Bendahara 1'?'selected':''}>Bendahara 1</option>
-              <option value="Bendahara 2" ${item.bendahara==='Bendahara 2'?'selected':''}>Bendahara 2</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="font-bold ml-2">Tanggal Bayar (jika Lunas)</label>
-            <input type="date" name="tanggalBayar" value="${esc(item.tanggalBayar || '')}" class="clay-input w-full px-3.5 py-2.5 mt-1" />
-          </div>
-          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
-            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan Iuran</button>
-          </div>
-        </form>
-      `);
-
-      document.getElementById('form-iuran').onsubmit = async (e) => {
-        e.preventDefault();
-        const fd = Object.fromEntries(new FormData(e.target).entries());
-        const w = wargaList.find(x => x.id === fd.wargaId);
-        const payload = {
-          wargaId: fd.wargaId,
-          namaWarga: w?.namaLengkap || item.namaWarga || '-',
-          noRumah: w?.noRumah || item.noRumah || '-',
-          bulan: fd.bulan.trim(),
-          nominal: Number(fd.nominal || 0),
-          status: fd.status === 'Lunas' ? 'Lunas' : 'Belum',
-          tanggalBayar: fd.status === 'Lunas' ? (fd.tanggalBayar || new Date().toISOString().slice(0, 10)) : '',
-          bendahara: fd.bendahara || 'Bendahara 1'
-        };
-        if (id) await dbUpdate('iuran_warga', id, payload);
-        else await dbAdd('iuran_warga', payload);
-        showToast(id ? 'Data iuran berhasil diperbarui!' : 'Tagihan iuran berhasil dicatat!');
-        closeModal();
-        navigateTo('iuran', true);
-      };
-    };
-
-    // =========================================================================
-    // 15B. HALAMAN SURAT, INVENTARIS, PENGUMUMAN & PENGADUAN
-    // =========================================================================
     async function renderSurat(container) {
       let list = await dbGetAll('surat_menyurat');
-      if (!isAdmin()) list = list.filter(s => s.wargaId === currentUser?.id || (s.namaPemohon || '').toLowerCase() === (currentUser?.nama || '').toLowerCase());
-      if (globalSearchQuery) list = list.filter(s => `${s.namaPemohon} ${s.jenisSurat} ${s.nomorSurat} ${s.status}`.toLowerCase().includes(globalSearchQuery));
+      if (!isAdmin()) {
+        list = list.filter(s => s.wargaId === currentUser?.id || (s.namaPemohon || '').toLowerCase() === (currentUser?.nama || '').toLowerCase());
+      }
+      if (globalSearchQuery) {
+        list = list.filter(s => `${s.namaPemohon || ''} ${s.jenisSurat || ''} ${s.keperluan || ''} ${s.nomorSurat || ''} ${s.status || ''}`.toLowerCase().includes(globalSearchQuery));
+      }
+
+      const menungguCount = list.filter(s => s.status !== 'selesai').length;
+      const selesaiCount = list.filter(s => s.status === 'selesai').length;
 
       container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="clay-kpi p-5 bg-[#FFF2CC]">
+            <p class="text-xs font-bold text-[#7D631A]">Menunggu Diproses</p>
+            <h3 class="text-2xl font-extrabold text-ink mt-1">${menungguCount} <span class="text-xs font-medium text-muted">Surat</span></h3>
+          </div>
+          <div class="clay-kpi p-5 bg-[#E3F5EA]">
+            <p class="text-xs font-bold text-[#226B44]">Surat Selesai</p>
+            <h3 class="text-2xl font-extrabold text-ink mt-1">${selesaiCount} <span class="text-xs font-medium text-muted">Surat</span></h3>
+          </div>
+        </div>
+
         <div class="clay-card p-5 space-y-4 overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
-                <i data-lucide="file-text" class="w-4 h-4 text-[#7C6AC4]"></i> Surat Menyurat
+                <i data-lucide="file-text" class="w-4 h-4 text-[#7C6AC4]"></i> Daftar Surat Menyurat
               </h3>
-              <p class="text-[11px] text-muted">Pengajuan &amp; arsip surat pengantar warga RT 02</p>
+              <p class="text-[11px] text-muted">Ajukan, pratinjau, dan cetak surat pengantar RT 02</p>
             </div>
             <button onclick="window._openFormSurat()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5">
               <i data-lucide="plus" class="w-4 h-4"></i> Ajukan Surat
             </button>
           </div>
+
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[560px]">
+            <table class="w-full text-left border-collapse min-w-[620px]">
               <thead>
                 <tr class="border-b border-ink/10 text-[11px] font-extrabold text-muted uppercase tracking-wider">
                   <th class="py-3 px-3">Pemohon</th>
                   <th class="py-3 px-3">Jenis Surat</th>
+                  <th class="py-3 px-3">Tgl Pengajuan</th>
                   <th class="py-3 px-3">Status</th>
                   <th class="py-3 px-3 text-right">Aksi</th>
                 </tr>
@@ -3440,35 +3470,42 @@
               <tbody class="divide-y divide-ink/5 text-xs">
                 ${list.map(s => `
                   <tr class="hover:bg-[#F8F2F0]/80 transition">
-                    <td class="py-3 px-3">
-                      <p class="font-extrabold text-ink">${esc(s.namaPemohon)}</p>
-                      <p class="text-[11px] text-muted">Rumah ${esc(s.noRumah || '-')} • ${esc(s.tanggalPengajuan || '-')}</p>
+                    <td class="py-3.5 px-3">
+                      <p class="font-extrabold text-ink">${esc(s.namaPemohon || '-')}</p>
+                      <p class="text-[11px] text-muted">Rumah ${esc(s.noRumah || '-')}</p>
                     </td>
-                    <td class="py-3 px-3">
-                      <p class="font-bold text-ink">${esc(s.jenisSurat)}</p>
-                      <p class="text-[11px] text-muted">${esc(s.nomorSurat || 'Menunggu nomor')}</p>
+                    <td class="py-3.5 px-3">
+                      <p class="font-bold text-inkSoft">${esc(s.jenisSurat || '-')}</p>
+                      <p class="text-[11px] text-muted truncate max-w-[220px]">${esc(s.keperluan || '-')}</p>
                     </td>
-                    <td class="py-3 px-3">
-                      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${s.status==='selesai' ? 'bg-[#E3F5EA] text-[#226B44]' : 'bg-[#FFF2CC] text-[#7D631A]'}">
+                    <td class="py-3.5 px-3 text-muted whitespace-nowrap">${esc(s.tanggalPengajuan || '-')}</td>
+                    <td class="py-3.5 px-3 whitespace-nowrap">
+                      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${s.status === 'selesai' ? 'bg-[#E3F5EA] text-[#226B44]' : 'bg-[#FFF2CC] text-[#7D631A]'}">
                         ${s.status === 'selesai' ? 'Selesai' : 'Menunggu'}
                       </span>
                     </td>
-                    <td class="py-3 px-3 text-right whitespace-nowrap">
+                    <td class="py-3.5 px-3 text-right whitespace-nowrap">
                       <div class="inline-flex items-center gap-1.5">
-                        <button onclick="window._previewSurat('${s.id}')" class="clay-btn-soft px-2.5 py-1 text-[10px] font-bold inline-flex items-center gap-1" title="Preview & Cetak Dokumen">
+                        <button onclick="window._previewSurat('${s.id}')" class="clay-btn-soft px-2.5 py-1 text-[10px] font-bold inline-flex items-center gap-1" title="Preview Surat">
                           <i data-lucide="eye" class="w-3 h-3"></i> Preview
                         </button>
-                        ${isAdmin() ? `
-                          <button onclick="window._cetakSurat('${s.id}')" class="clay-btn-primary px-2.5 py-1 text-[10px] font-bold inline-flex items-center gap-1" title="Cetak Dokumen A4">
-                            <i data-lucide="printer" class="w-3 h-3"></i> Cetak
+                        <button onclick="window._cetakSurat('${s.id}')" class="p-1.5 rounded-full bg-[#EAE2FB] text-[#5B4D96] hover:brightness-95 transition" title="Cetak Surat">
+                          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        </button>
+                        ${isAdmin() && s.status !== 'selesai' ? `
+                          <button onclick="window._selesaiSurat('${s.id}')" class="p-1.5 rounded-full bg-[#E3F5EA] text-[#226B44] hover:brightness-95 transition" title="Tandai Selesai">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
                           </button>
-                          ${s.status !== 'selesai' ? `<button onclick="window._selesaiSurat('${s.id}')" class="p-1.5 rounded-full bg-[#E3F5EA] text-[#226B44] hover:brightness-95 transition" title="Tandai Selesai"><i data-lucide="check" class="w-3.5 h-3.5"></i></button>` : ''}
-                          <button onclick="window._delSurat('${s.id}')" class="p-1.5 rounded-full bg-[#FDE2E0] text-[#8F4A45] hover:brightness-95 transition" title="Hapus Surat"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        ` : ''}
+                        ${isAdmin() ? `
+                          <button onclick="window._delSurat('${s.id}')" class="p-1.5 rounded-full bg-[#FDE2E0] text-[#8F4A45] hover:brightness-95 transition" title="Hapus Surat">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
                         ` : ''}
                       </div>
                     </td>
                   </tr>
-                `).join('') || `<tr><td colspan="4" class="py-8 text-center text-xs text-muted">Belum ada data surat menyurat.</td></tr>`}
+                `).join('') || `<tr><td colspan="5" class="py-8 text-center text-xs text-muted">Belum ada pengajuan surat.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -3479,14 +3516,6 @@
     window._openFormSurat = async () => {
       const wargaList = await dbGetAll('warga');
       const today = new Date().toISOString().slice(0, 10);
-      const formatTtl = (w) => {
-        if (!w) return '';
-        const t = (w.tempatLahir || '').trim();
-        const d = (w.tanggalLahir || '').trim();
-        if (!t && !d) return '-';
-        if (t && d) return `${t}, ${d}`;
-        return t || d;
-      };
       const defaultWarga = (!isAdmin() ? wargaList.find(w => w.id === currentUser?.id) : null);
       openModal('Ajukan Surat Baru', `
         <form id="form-surat" class="space-y-3 text-xs">
@@ -4061,6 +4090,324 @@
       await dbDelete('pengaduan', id);
       showToast('Pengaduan dihapus', 'info');
       navigateTo('pengaduan', true);
+    };
+
+    async function renderPengaturan(container) {
+      if (!isAdmin()) {
+        const wargaList = await dbGetAll('warga');
+        const me = wargaList.find(w => w.id === currentUser?.id) || wargaList.find(w => (w.namaLengkap || '').toLowerCase() === (currentUser?.nama || '').toLowerCase());
+
+        container.innerHTML = `
+          <div class="clay-card p-5 space-y-5 max-w-2xl">
+            <div>
+              <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
+                <i data-lucide="user-cog" class="w-4 h-4 text-[#7C6AC4]"></i> Pengaturan Akun Saya
+              </h3>
+              <p class="text-[11px] text-muted">Perbarui informasi login dan password akun Anda</p>
+            </div>
+
+            <form id="form-pengaturan-warga" class="space-y-4 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold ml-2">Nama Lengkap</label>
+                  <input value="${esc(me?.namaLengkap || currentUser?.nama || '')}" readonly class="clay-input w-full px-3.5 py-2.5 mt-1 bg-[#EFE8E6]/80 text-muted" />
+                </div>
+                <div>
+                  <label class="font-bold ml-2">No. Rumah / Blok</label>
+                  <input value="${esc(me?.noRumah || currentUser?.noRumah || '-')}" readonly class="clay-input w-full px-3.5 py-2.5 mt-1 bg-[#EFE8E6]/80 text-muted" />
+                </div>
+                <div>
+                  <label class="font-bold ml-2">Username Login</label>
+                  <input name="username" value="${esc(me?.username || '')}" required placeholder="Username login" class="clay-input w-full px-3.5 py-2.5 mt-1" />
+                </div>
+                <div>
+                  <label class="font-bold ml-2">No. HP / WhatsApp</label>
+                  <input name="noHp" value="${esc(me?.noHp || '')}" placeholder="0812..." class="clay-input w-full px-3.5 py-2.5 mt-1" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="font-bold ml-2">Password Baru <span class="font-normal text-muted">(kosongkan jika tidak ingin mengubah)</span></label>
+                  <input type="password" name="passwordBaru" placeholder="Masukkan password baru..." class="clay-input w-full px-3.5 py-2.5 mt-1" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <button type="button" onclick="handleLogout()" class="clay-btn-soft px-4 py-2 font-bold text-[#B0413E] flex items-center gap-1.5">
+                  <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Akun
+                </button>
+                <button type="submit" class="clay-btn-primary px-5 py-2 font-bold flex items-center gap-1.5">
+                  <i data-lucide="save" class="w-4 h-4"></i> Simpan Perubahan Akun
+                </button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        const formWarga = document.getElementById('form-pengaturan-warga');
+        if (formWarga && me) {
+          formWarga.onsubmit = async (e) => {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            const payload = {
+              username: (fd.username || '').trim(),
+              noHp: (fd.noHp || '').trim()
+            };
+            if (!payload.username) return showToast('Username tidak boleh kosong!', 'error');
+            if ((fd.passwordBaru || '').trim()) {
+              payload.password = fd.passwordBaru.trim();
+            }
+            await dbUpdate('warga', me.id, payload);
+            showToast('Perubahan akun Anda berhasil disimpan!');
+            navigateTo('pengaturan', true);
+          };
+        }
+        return;
+      }
+
+      const [cfgList, slides] = await Promise.all([
+        dbGetAll('pengaturan_rt'),
+        dbGetAll('slides_dashboard')
+      ]);
+      const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
+      const sortedSlides = (slides || []).sort((a, b) => Number(a.urutan || 0) - Number(b.urutan || 0));
+
+      container.innerHTML = `
+        <div class="clay-card p-5 space-y-5">
+          <div>
+            <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
+              <i data-lucide="settings" class="w-4 h-4 text-[#7C6AC4]"></i> Pengaturan RT
+            </h3>
+            <p class="text-[11px] text-muted">Kelola informasi profil lingkungan dan pengurus RT</p>
+          </div>
+
+          <form id="form-pengaturan" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold ml-2">Nama RT / RW</label>
+                <input name="namaRt" value="${esc(cfg.namaRt || '')}" ${isAdmin() ? '' : 'readonly'} required class="clay-input w-full px-3.5 py-2.5 mt-1 ${isAdmin() ? '' : 'bg-[#EFE8E6]/80 text-muted'}" />
+              </div>
+              <div>
+                <label class="font-bold ml-2">Nama Ketua RT</label>
+                <input name="ketuaRt" value="${esc(cfg.ketuaRt || '')}" ${isAdmin() ? '' : 'readonly'} required class="clay-input w-full px-3.5 py-2.5 mt-1 ${isAdmin() ? '' : 'bg-[#EFE8E6]/80 text-muted'}" />
+              </div>
+              <div>
+                <label class="font-bold ml-2">Nama Bendahara 1</label>
+                <input name="namaBendahara1" value="${esc(cfg.namaBendahara1 || '')}" ${isAdmin() ? '' : 'readonly'} class="clay-input w-full px-3.5 py-2.5 mt-1 ${isAdmin() ? '' : 'bg-[#EFE8E6]/80 text-muted'}" />
+              </div>
+              <div>
+                <label class="font-bold ml-2">Nama Bendahara 2</label>
+                <input name="namaBendahara2" value="${esc(cfg.namaBendahara2 || '')}" ${isAdmin() ? '' : 'readonly'} class="clay-input w-full px-3.5 py-2.5 mt-1 ${isAdmin() ? '' : 'bg-[#EFE8E6]/80 text-muted'}" />
+              </div>
+              <div>
+                <label class="font-bold ml-2">Nominal Iuran Default (Rp)</label>
+                <input type="number" name="nominalIuranDefault" value="${Number(cfg.nominalIuranDefault || 50000)}" ${isAdmin() ? '' : 'readonly'} min="0" class="clay-input w-full px-3.5 py-2.5 mt-1 ${isAdmin() ? '' : 'bg-[#EFE8E6]/80 text-muted'}" />
+              </div>
+              <div>
+                <label class="font-bold ml-2">Alamat Sekretariat</label>
+                <input name="alamatSekretariat" value="${esc(cfg.alamatSekretariat || '')}" ${isAdmin() ? '' : 'readonly'} class="clay-input w-full px-3.5 py-2.5 mt-1 ${isAdmin() ? '' : 'bg-[#EFE8E6]/80 text-muted'}" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <button type="button" onclick="handleLogout()" class="clay-btn-soft px-4 py-2 font-bold text-[#B0413E] flex items-center gap-1.5">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Akun
+              </button>
+              ${isAdmin() ? `
+                <button type="submit" class="clay-btn-primary px-5 py-2 font-bold flex items-center gap-1.5">
+                  <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan
+                </button>
+              ` : ''}
+            </div>
+          </form>
+        </div>
+
+        <div class="clay-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
+                <i data-lucide="image" class="w-4 h-4 text-[#7C6AC4]"></i> Pengaturan Gambar Slide Dashboard
+              </h3>
+              <p class="text-[11px] text-muted">Atur banner gambar yang tampil di bagian atas halaman Dashboard</p>
+            </div>
+            ${isAdmin() ? `
+              <button type="button" onclick="window._openFormSlide()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Slide
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${sortedSlides.map(sl => `
+              <div class="rounded-[20px] overflow-hidden bg-[#F8F2F0] border border-white/80 flex flex-col">
+                <div class="relative bg-[#2D2638] h-36 flex items-center justify-center overflow-hidden">
+                  <img src="${esc(sl.gambarUrl)}" alt="${esc(sl.judul || 'Slide')}" onerror="this.src='https://placehold.co/600x240/9A8AD9/FFFFFF?text=Slide+RT+02'" class="w-full h-full object-cover" />
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-bold">Urutan #${Number(sl.urutan || 1)}</span>
+                </div>
+                <div class="p-3.5 flex-1 flex items-start justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <p class="font-extrabold text-ink truncate">${esc(sl.judul || 'Tanpa Judul')}</p>
+                    <p class="text-[11px] text-muted line-clamp-2 mt-0.5">${esc(sl.deskripsi || '-')}</p>
+                  </div>
+                  ${isAdmin() ? `
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="window._openFormSlide('${sl.id}')" class="p-1.5 rounded-full bg-[#EAE2FB] text-[#5B4D96] hover:brightness-95 transition" title="Edit Slide">
+                        <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="window._delSlide('${sl.id}')" class="p-1.5 rounded-full bg-[#FDE2E0] text-[#8F4A45] hover:brightness-95 transition" title="Hapus Slide">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('') || `<p class="text-xs text-muted text-center py-6 sm:col-span-2">Belum ada gambar slide dashboard.</p>`}
+          </div>
+        </div>
+      `;
+
+      const form = document.getElementById('form-pengaturan');
+      if (form && isAdmin()) {
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = Object.fromEntries(new FormData(e.target).entries());
+          fd.nominalIuranDefault = Number(fd.nominalIuranDefault || 0);
+          if (cfg.id) {
+            await dbUpdate('pengaturan_rt', cfg.id, fd);
+          } else {
+            await dbAdd('pengaturan_rt', fd);
+          }
+          if (fd.namaRt) {
+            const rtEl = document.getElementById('sidebar-rt-name');
+            if (rtEl) rtEl.textContent = fd.namaRt;
+          }
+          showToast('Pengaturan RT berhasil disimpan!');
+          navigateTo('pengaturan', true);
+        };
+      }
+    }
+
+    window._openFormSlide = async (id = null) => {
+      const list = await dbGetAll('slides_dashboard');
+      let item = {
+        judul: '',
+        deskripsi: '',
+        gambarUrl: '',
+        urutan: list.length + 1
+      };
+      if (id) {
+        item = list.find(x => x.id === id) || item;
+      }
+      openModal(id ? 'Edit Gambar Slide' : 'Tambah Gambar Slide', `
+        <form id="form-slide" class="space-y-3 text-xs">
+          <div>
+            <label class="font-bold ml-2">Upload Gambar dari HP / Komputer</label>
+            <input type="file" id="slide-file-input" accept="image/*" class="clay-input w-full px-3.5 py-2 mt-1 file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-[#EAE2FB] file:text-[#5B4D96] hover:file:brightness-95 cursor-pointer" />
+            <p class="text-[10px] text-muted mt-1 ml-2">Otomatis dikompres agar ringan. Bisa pilih file langsung atau isi URL di bawah.</p>
+          </div>
+          <div id="slide-preview-wrap" class="${item.gambarUrl ? '' : 'hidden'} rounded-[16px] overflow-hidden bg-[#2D2638] h-32 flex items-center justify-center border border-ink/10">
+            <img id="slide-preview-img" src="${esc(item.gambarUrl || '')}" alt="Preview Slide" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <label class="font-bold ml-2">Atau URL Gambar Slide</label>
+            <input name="gambarUrl" id="slide-url-input" value="${esc(item.gambarUrl || '')}" placeholder="https://contoh.com/gambar.jpg" class="clay-input w-full px-3.5 py-2.5 mt-1" />
+          </div>
+          <div>
+            <label class="font-bold ml-2">Judul Slide (Opsional)</label>
+            <input name="judul" value="${esc(item.judul || '')}" placeholder="Contoh: Kerja Bakti Minggu Pagi" class="clay-input w-full px-3.5 py-2.5 mt-1" />
+          </div>
+          <div>
+            <label class="font-bold ml-2">Deskripsi Singkat (Opsional)</label>
+            <textarea name="deskripsi" rows="2" placeholder="Keterangan singkat pada slide..." class="clay-textarea w-full px-3.5 py-2.5 mt-1">${esc(item.deskripsi || '')}</textarea>
+          </div>
+          <div>
+            <label class="font-bold ml-2">Urutan Tampil</label>
+            <input type="number" name="urutan" min="1" value="${Number(item.urutan || 1)}" required class="clay-input w-full px-3.5 py-2.5 mt-1" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
+            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan Slide</button>
+          </div>
+        </form>
+      `);
+
+      const fileInput = document.getElementById('slide-file-input');
+      const urlInput = document.getElementById('slide-url-input');
+      const previewWrap = document.getElementById('slide-preview-wrap');
+      const previewImg = document.getElementById('slide-preview-img');
+      let uploadedDataUrl = '';
+
+      if (urlInput) {
+        urlInput.oninput = (e) => {
+          const val = (e.target.value || '').trim();
+          if (val) {
+            previewImg.src = val;
+            previewWrap.classList.remove('hidden');
+          } else if (!uploadedDataUrl) {
+            previewWrap.classList.add('hidden');
+          }
+        };
+      }
+
+      if (fileInput) {
+        fileInput.onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (!file.type.startsWith('image/')) {
+            showToast('File yang dipilih harus berupa gambar!', 'error');
+            e.target.value = '';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 1280;
+              const maxH = 720;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+              if (h > maxH) { w = Math.round(w * maxH / h); h = maxH; }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              uploadedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+              previewImg.src = uploadedDataUrl;
+              previewWrap.classList.remove('hidden');
+              if (urlInput) urlInput.value = '';
+            };
+            img.onerror = () => showToast('Gagal memuat gambar.', 'error');
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+      }
+
+      document.getElementById('form-slide').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        const finalUrl = uploadedDataUrl || (fd.gambarUrl || '').trim();
+        if (!finalUrl) {
+          return showToast('Silakan upload gambar atau masukkan URL gambar slide!', 'error');
+        }
+        fd.gambarUrl = finalUrl;
+        fd.urutan = Number(fd.urutan || 1);
+        if (id) {
+          await dbUpdate('slides_dashboard', id, fd);
+          showToast('Gambar slide berhasil diperbarui!');
+        } else {
+          await dbAdd('slides_dashboard', fd);
+          showToast('Gambar slide baru berhasil ditambahkan!');
+        }
+        closeModal();
+        navigateTo('pengaturan', true);
+      };
+    };
+
+    window._delSlide = async (id) => {
+      await dbDelete('slides_dashboard', id);
+      showToast('Gambar slide dihapus', 'info');
+      navigateTo('pengaturan', true);
     };
 
     // =========================================================================
