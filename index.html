@@ -241,7 +241,7 @@
           <div class="w-20 h-20 mx-auto mb-3 rounded-[22px] bg-white/90 p-1.5 flex items-center justify-center shadow-lg overflow-hidden border border-white">
             <img src="https://lh3.googleusercontent.com/d/1wKyoV-zibsYTg0ceIBZlVkZnA9ZkuJnE" alt="Logo SIM-RT 02" onerror="this.src='https://placehold.co/120x120/9A8AD9/FFFFFF?text=RT+02'" class="w-full h-full object-contain rounded-[16px]" />
           </div>
-          <h1 class="text-2xl font-extrabold text-ink font-display">Kuden RT 02 Digital</h1>
+          <h1 class="text-2xl font-extrabold text-ink font-display">SIM-RT 02 Digital</h1>
           <p class="text-sm text-muted mt-1">Sistem Informasi Manajemen Rukun Tetangga</p>
           <span id="mode-badge" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FFF2CC] text-[#7D631A]">
             <span class="w-2 h-2 rounded-full bg-[#D9A726]"></span> Mode Demo / Preview
@@ -1048,80 +1048,98 @@
       document.getElementById('app-screen').classList.remove('hidden');
 
       const initial = (user.nama || 'U').trim().charAt(0).toUpperCase();
-      const sidebarAvatar = document.getElementById('sidebar-avatar');
-      if (user.role === 'admin') {
-        sidebarAvatar.innerHTML = `<img src="https://lh3.googleusercontent.com/d/11hmvVofXOcGdvbh4BTiySJBCeR9hYzZn" alt="${esc(user.nama || 'Ketua RT 02')}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';" class="w-full h-full object-cover" />`;
-      } else {
-        sidebarAvatar.textContent = initial;
-      }
-      document.getElementById('header-avatar').textContent = initial;
-      document.getElementById('sidebar-name').textContent = user.nama || 'Pengguna';
-      document.getElementById('sidebar-role').textContent = user.role === 'admin' ? 'Admin RT 02' : 'Warga RT 02';
+      let fotoUrl = user.fotoProfil || '';
+      let cfg = SEED_DATA.pengaturan_rt[0];
 
       try {
         const cfgList = await dbGetAll('pengaturan_rt');
-        const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
+        cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
         if (cfg?.namaRt) document.getElementById('sidebar-rt-name').textContent = cfg.namaRt;
+        if (user.role === 'admin' && !fotoUrl && cfg?.fotoProfilAdmin) {
+          fotoUrl = cfg.fotoProfilAdmin;
+        }
       } catch (e) {
         console.error(e);
       }
+
+      if (user.role === 'warga' && !fotoUrl) {
+        try {
+          const wargaList = await dbGetAll('warga');
+          const me = wargaList.find(w => w.id === user.id);
+          if (me?.fotoProfil) fotoUrl = me.fotoProfil;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      user.fotoProfil = fotoUrl;
+      window._refreshUserAvatars(user);
+      document.getElementById('sidebar-name').textContent = user.nama || 'Pengguna';
+      document.getElementById('sidebar-role').textContent = user.role === 'admin' ? 'Admin RT 02' : 'Warga RT 02';
 
       showToast(`Selamat datang, ${user.nama}!`);
       await navigateTo('dashboard');
     }
 
-    document.getElementById('form-login-warga').onsubmit = async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('warga-username').value.trim().toLowerCase();
-      const pw = document.getElementById('warga-password').value;
-      const wargaList = await dbGetAll('warga');
-      const found = wargaList.find(w =>
-        (w.namaLengkap || '').toLowerCase() === input ||
-        (w.username || '').toLowerCase() === input ||
-        (w.noRumah || '').toLowerCase() === input
-      );
-      if (!found) return showToast('Akun warga tidak ditemukan!', 'error');
-      if ((found.password || 'rt02oke') !== pw) return showToast('Password warga salah!', 'error');
-      await enterApp({ id: found.id, nama: found.namaLengkap, noRumah: found.noRumah, role: 'warga' });
-    };
+    window._refreshUserAvatars = (user = currentUser) => {
+      if (!user) return;
+      const initial = (user.nama || 'U').trim().charAt(0).toUpperCase();
+      const sidebarAvatar = document.getElementById('sidebar-avatar');
+      const headerAvatar = document.getElementById('header-avatar');
+      const adminDefaultFoto = 'https://lh3.googleusercontent.com/d/11hmvVofXOcGdvbh4BTiySJBCeR9hYzZn';
+      const src = user.fotoProfil || (user.role === 'admin' ? adminDefaultFoto : '');
 
-    document.getElementById('form-login-admin').onsubmit = async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('admin-email').value.trim();
-      const pw = document.getElementById('admin-password').value;
-      if (IS_PREVIEW) {
-        if (email === 'admin@rt02.id' && pw === 'admin123') {
-          enterApp({ id: 'admin_1', nama: 'Ketua RT 02', email, role: 'admin' });
+      if (sidebarAvatar) {
+        if (src) {
+          sidebarAvatar.innerHTML = `<img src="${esc(src)}" alt="${esc(user.nama || 'Avatar')}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';" class="w-full h-full object-cover" />`;
         } else {
-          showToast('Email atau password admin demo salah!', 'error');
+          sidebarAvatar.textContent = initial;
         }
-      } else {
-        try {
-          const cred = await signInWithEmailAndPassword(auth, email, pw);
-          await enterApp({ id: cred.user.uid, nama: cred.user.displayName || 'Admin RT 02', email: cred.user.email, role: 'admin' });
-        } catch (err) {
-          console.error(err);
-          showToast('Gagal login Firebase: ' + (err.code || err.message), 'error');
+      }
+      if (headerAvatar) {
+        if (src) {
+          headerAvatar.innerHTML = `<img src="${esc(src)}" alt="${esc(user.nama || 'Avatar')}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';" class="w-full h-full object-cover rounded-full" />`;
+        } else {
+          headerAvatar.textContent = initial;
         }
       }
     };
 
-    // =========================================================================
-    // 10. HALAMAN UTAMA: DASHBOARD, WARGA, KAS (BENDAHARA 1 & 2), PINJAMAN
-    // =========================================================================
+    // Helper kompresi foto profil dari input file (HP / Komputer)
+    const compressImageFile = (file, maxDim = 400, quality = 0.8) => new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) return reject(new Error('File harus berupa gambar!'));
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => reject(new Error('Gagal memuat gambar.'));
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file.'));
+      reader.readAsDataURL(file);
+    });
+
     let dashboardSlideIdx = 0;
     let dashboardSlideTimer = null;
-
     window._goToSlide = (idx) => {
       const track = document.getElementById('dash-slide-track');
-      const dots = document.querySelectorAll('.dash-slide-dot');
-      if (!track || dots.length === 0) return;
-      dashboardSlideIdx = (idx + dots.length) % dots.length;
+      if (!track) return;
+      const total = track.children.length;
+      if (total <= 0) return;
+      dashboardSlideIdx = (idx + total) % total;
       track.style.transform = `translateX(-${dashboardSlideIdx * 100}%)`;
-      dots.forEach((d, i) => {
-        d.className = i === dashboardSlideIdx
-          ? 'dash-slide-dot w-6 h-2 rounded-full bg-white transition-all'
-          : 'dash-slide-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white/80 transition-all';
+      document.querySelectorAll('.dash-slide-dot').forEach((dot, i) => {
+        dot.className = `dash-slide-dot ${i === dashboardSlideIdx ? 'w-6 h-2 bg-white' : 'w-2 h-2 bg-white/50 hover:bg-white/80'} rounded-full transition-all`;
       });
     };
 
@@ -1442,7 +1460,8 @@
             ${isAdmin() ? `
               <div class="flex flex-wrap items-center gap-2">
                 ${activeTab==='aktif'
-                  ? `<button onclick="window._downloadTemplateWarga()" class="clay-btn-soft px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" title="Download Template Excel"><i data-lucide="file-down" class="w-4 h-4 text-[#226B44]"></i> Template</button>
+                  ? `<button onclick="window._cetakFilterWarga()" class="clay-btn-soft px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" title="Cetak Hasil Filter Data Warga"><i data-lucide="printer" class="w-4 h-4 text-[#4F46E5]"></i> Cetak</button>
+                     <button onclick="window._downloadTemplateWarga()" class="clay-btn-soft px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" title="Download Template Excel"><i data-lucide="file-down" class="w-4 h-4 text-[#226B44]"></i> Template</button>
                      <button onclick="window._openImportWarga()" class="clay-btn-soft px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" title="Import dari Excel"><i data-lucide="file-up" class="w-4 h-4 text-[#7C6AC4]"></i> Import Excel</button>
                      ${allWarga.length > 0 ? `<button onclick="window._openConfirmDeleteAllWarga()" class="clay-btn-soft px-3.5 py-2 text-xs font-bold text-[#B0413E] flex items-center gap-1.5" title="Hapus Semua Data Warga"><i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua</button>` : ''}
                      <button onclick="window._openFormWarga()" class="clay-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Warga</button>`
@@ -1606,74 +1625,131 @@
       navigateTo('warga', true);
     };
 
-    window._openFormMutasi = async (wargaId = null) => {
-      const wargaList = await dbGetAll('warga');
-      const selectedWarga = wargaId ? wargaList.find(w => w.id === wargaId) : null;
-      const today = new Date().toISOString().slice(0, 10);
-      openModal('Catat Mutasi Warga', `
-        <form id="form-mutasi" class="space-y-3 text-xs">
-          ${selectedWarga ? `
-            <input type="hidden" name="wargaId" value="${esc(selectedWarga.id)}" />
-            <input type="hidden" name="namaWarga" value="${esc(selectedWarga.namaLengkap)}" />
-            <input type="hidden" name="noRumah" value="${esc(selectedWarga.noRumah || '-')}" />
-            <div class="p-3 rounded-[16px] bg-[#F8F2F0]">
-              <p class="font-extrabold text-ink">${esc(selectedWarga.namaLengkap)}</p>
-              <p class="text-[11px] text-muted">Alamat: ${esc(selectedWarga.noRumah || '-')}</p>
-            </div>
-          ` : `
-            <div>
-              <label class="font-bold ml-2">Nama Warga</label>
-              <input name="namaWarga" required placeholder="Contoh: Ahmad Fauzi" class="clay-input w-full px-3.5 py-2.5 mt-1"/>
-            </div>
-            <div>
-              <label class="font-bold ml-2">Alamat</label>
-              <input name="noRumah" placeholder="Contoh: Jl. Melati No. 5 / B-02" class="clay-input w-full px-3.5 py-2.5 mt-1"/>
-            </div>
-          `}
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="font-bold ml-2">Jenis Mutasi</label>
-              <select name="jenisMutasi" class="clay-input w-full px-3.5 py-2.5 mt-1">
-                <option value="Pindah Keluar">Pindah Keluar</option>
-                <option value="Meninggal Dunia">Meninggal Dunia</option>
-                <option value="Pindah Masuk" ${!selectedWarga?'selected':''}>Pindah Masuk</option>
-              </select>
-            </div>
-            <div>
-              <label class="font-bold ml-2">Tanggal Mutasi</label>
-              <input type="date" name="tanggal" value="${today}" required class="clay-input w-full px-3.5 py-2.5 mt-1"/>
-            </div>
-          </div>
-          <div>
-            <label class="font-bold ml-2">Keterangan / Alasan</label>
-            <textarea name="keterangan" rows="2" placeholder="Contoh: Pindah tugas kerja / domisili baru..." class="clay-textarea w-full px-3.5 py-2.5 mt-1"></textarea>
-          </div>
-          ${selectedWarga ? `<p class="text-[11px] text-[#8F4A45] bg-[#FDE2E0]/60 p-2.5 rounded-[14px]">Jika memilih <b>Pindah Keluar</b> atau <b>Meninggal Dunia</b>, warga ini akan otomatis dipindahkan dari daftar warga aktif ke riwayat mutasi.</p>` : ''}
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="clay-btn-soft px-4 py-2 font-bold">Batal</button>
-            <button type="submit" class="clay-btn-primary px-5 py-2 font-bold">Simpan Mutasi</button>
-          </div>
-        </form>
-      `);
+    window._cetakFilterWarga = async () => {
+      const [allWarga, cfgList] = await Promise.all([
+        dbGetAll('warga'),
+        dbGetAll('pengaturan_rt')
+      ]);
+      const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
+      const wf = window._wargaFilter || {};
 
-      document.getElementById('form-mutasi').onsubmit = async (e) => {
-        e.preventDefault();
-        const fd = Object.fromEntries(new FormData(e.target).entries());
-        await dbAdd('mutasi_warga', {
-          namaWarga: fd.namaWarga,
-          noRumah: fd.noRumah || '-',
-          jenisMutasi: fd.jenisMutasi,
-          tanggal: fd.tanggal,
-          keterangan: (fd.keterangan || '').trim() || '-'
-        });
-        if (fd.wargaId && (fd.jenisMutasi === 'Pindah Keluar' || fd.jenisMutasi === 'Meninggal Dunia')) {
-          await dbDelete('warga', fd.wargaId);
-        }
-        showToast('Mutasi warga berhasil dicatat!');
-        closeModal();
-        window._wargaTab = 'mutasi';
-        navigateTo('warga', true);
+      const getAgeGroup = (tgl) => {
+        const age = calcAgeFromDate(tgl);
+        if (age === null) return '';
+        if (age <= 5) return 'Balita';
+        if (age <= 11) return 'Anak';
+        if (age <= 25) return 'Remaja';
+        if (age <= 55) return 'Dewasa';
+        return 'Lansia';
       };
+
+      const qText = (wf.q || globalSearchQuery || '').toLowerCase().trim();
+      const filtered = allWarga.filter(w => {
+        if (qText && !`${w.namaLengkap || ''} ${w.noKk || ''} ${w.nik || ''} ${w.noRumah || ''} ${w.noHp || ''} ${w.pekerjaan || ''}`.toLowerCase().includes(qText)) return false;
+        if (wf.tinggal && (w.statusTinggal || 'Tetap') !== wf.tinggal) return false;
+        if (wf.jk && (w.jenisKelamin || 'Laki-laki') !== wf.jk) return false;
+        if (wf.keluarga && w.statusKeluarga !== wf.keluarga) return false;
+        if (wf.usia && getAgeGroup(w.tanggalLahir) !== wf.usia) return false;
+        if (wf.goldar && (w.golonganDarah || 'Tidak Tahu') !== wf.goldar) return false;
+        if (wf.pekerjaan && w.pekerjaan !== wf.pekerjaan) return false;
+        if (wf.bansos && (w.bansos || 'Tidak Menerima') !== wf.bansos) return false;
+        if (wf.iuran && (w.statusIuranBulanIni || 'Belum') !== wf.iuran) return false;
+        return true;
+      });
+
+      const activeFilters = [];
+      if (wf.q) activeFilters.push(`Kata kunci: "${wf.q}"`);
+      if (wf.tinggal) activeFilters.push(`Status Tinggal: ${wf.tinggal}`);
+      if (wf.jk) activeFilters.push(`Jenis Kelamin: ${wf.jk}`);
+      if (wf.keluarga) activeFilters.push(`Status Keluarga: ${wf.keluarga}`);
+      if (wf.usia) activeFilters.push(`Usia: ${wf.usia}`);
+      if (wf.goldar) activeFilters.push(`Gol. Darah: ${wf.goldar}`);
+      if (wf.pekerjaan) activeFilters.push(`Pekerjaan: ${wf.pekerjaan}`);
+      if (wf.bansos) activeFilters.push(`Bansos: ${wf.bansos}`);
+      if (wf.iuran) activeFilters.push(`Iuran: ${wf.iuran}`);
+      const filterInfo = activeFilters.length ? activeFilters.join(' | ') : 'Semua Data Warga (Tanpa Filter)';
+
+      const tglCetak = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const rowsHtml = filtered.map((w, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><b>${esc(w.namaLengkap || '-')}</b></td>
+          <td>${esc(w.nik || '-')}</td>
+          <td>${esc(w.noRumah || '-')}</td>
+          <td>${esc(w.jenisKelamin || 'Laki-laki')}</td>
+          <td>${esc(w.statusKeluarga || '-')}</td>
+          <td>${esc(w.statusTinggal || 'Tetap')}</td>
+          <td>${esc(w.pekerjaan || '-')}</td>
+          <td>${esc(w.noHp || '-')}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="9" style="text-align:center; padding:16px;">Tidak ada data warga yang sesuai filter.</td></tr>`;
+
+      const printHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cetak Data Warga - ${esc(cfg.namaRt || 'RT 02')}</title>
+  <style>
+    @page { size: A4 landscape; margin: 12mm; }
+    body { font-family: Arial, sans-serif; color: #111; margin: 0; padding: 0; font-size: 11px; }
+    .header { text-align: center; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 12px; }
+    .header h2 { margin: 0; font-size: 16px; text-transform: uppercase; }
+    .header p { margin: 2px 0 0; font-size: 11px; color: #444; }
+    .meta { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 10px; color: #333; gap: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
+    th { background: #f1f5f9; font-size: 10px; text-transform: uppercase; }
+    .footer { margin-top: 20px; display: flex; justify-content: flex-end; }
+    .ttd { text-align: center; width: 200px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>DATA WARGA ${esc(cfg.namaRt || 'RT 02 / RW 05')}</h2>
+    <p>${esc(cfg.alamatSekretariat || '')}</p>
+  </div>
+  <div class="meta">
+    <div><b>Filter Aktif:</b> ${esc(filterInfo)}</div>
+    <div><b>Total:</b> ${filtered.length} Jiwa &nbsp;|&nbsp; <b>Dicetak:</b> ${esc(tglCetak)}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:32px; text-align:center;">No</th>
+        <th>Nama Lengkap</th>
+        <th>NIK</th>
+        <th>Alamat / Blok</th>
+        <th>L/P</th>
+        <th>Status Keluarga</th>
+        <th>Tinggal</th>
+        <th>Pekerjaan</th>
+        <th>No. HP</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div class="footer">
+    <div class="ttd">
+      <p>Ketua ${esc(cfg.namaRt || 'RT 02')},</p>
+      <div style="height:56px;"></div>
+      <p style="font-weight:bold; text-decoration:underline;">${esc(cfg.ketuaRt || 'Ketua RT')}</p>
+    </div>
+  </div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };<\/script>
+</body>
+</html>`;
+
+      const win = window.open('', '_blank', 'width=1024,height=700');
+      if (win) {
+        win.document.open();
+        win.document.write(printHtml);
+        win.document.close();
+      } else {
+        showToast('Popup diblokir browser. Izinkan popup untuk mencetak.', 'error');
+      }
     };
 
     window._delMutasi = async (id) => {
@@ -4384,6 +4460,8 @@
       if (!isAdmin()) {
         const wargaList = await dbGetAll('warga');
         const me = wargaList.find(w => w.id === currentUser?.id) || wargaList.find(w => (w.namaLengkap || '').toLowerCase() === (currentUser?.nama || '').toLowerCase());
+        const fotoAwal = me?.fotoProfil || currentUser?.fotoProfil || '';
+        const initial = (me?.namaLengkap || currentUser?.nama || 'W').trim().charAt(0).toUpperCase();
 
         container.innerHTML = `
           <div class="clay-card p-5 space-y-5 max-w-2xl">
@@ -4391,10 +4469,21 @@
               <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
                 <i data-lucide="user-cog" class="w-4 h-4 text-[#7C6AC4]"></i> Pengaturan Akun Saya
               </h3>
-              <p class="text-[11px] text-muted">Perbarui informasi login dan password akun Anda</p>
+              <p class="text-[11px] text-muted">Perbarui foto profil, informasi login, dan password akun Anda</p>
             </div>
 
             <form id="form-pengaturan-warga" class="space-y-4 text-xs">
+              <div class="flex flex-wrap items-center gap-4 p-4 rounded-[20px] bg-[#F8F2F0] border border-white/80">
+                <div id="warga-foto-preview" class="w-16 h-16 rounded-full bg-gradient-to-br from-[#A697E3] to-[#8A78D1] text-white flex items-center justify-center text-2xl font-extrabold overflow-hidden shadow-md shrink-0">
+                  ${fotoAwal ? `<img src="${esc(fotoAwal)}" alt="Foto Profil" class="w-full h-full object-cover" />` : esc(initial)}
+                </div>
+                <div class="flex-1 min-w-[200px] space-y-1.5">
+                  <label class="font-bold text-inkSoft block">Foto Profil (HP / Komputer)</label>
+                  <input type="file" id="warga-foto-input" accept="image/*" class="clay-input w-full px-3 py-2 text-[11px] file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-[#EAE2FB] file:text-[#5B4D96] cursor-pointer" />
+                  <p class="text-[10px] text-muted">Otomatis dikompres agar ringan saat disimpan.</p>
+                </div>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="font-bold ml-2">Nama Lengkap</label>
@@ -4430,6 +4519,23 @@
           </div>
         `;
 
+        let uploadedFotoWarga = '';
+        const fotoInpWarga = document.getElementById('warga-foto-input');
+        const fotoPrevWarga = document.getElementById('warga-foto-preview');
+        if (fotoInpWarga) {
+          fotoInpWarga.onchange = async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+              uploadedFotoWarga = await compressImageFile(file);
+              if (fotoPrevWarga) fotoPrevWarga.innerHTML = `<img src="${uploadedFotoWarga}" alt="Preview" class="w-full h-full object-cover" />`;
+            } catch (err) {
+              showToast(err.message, 'error');
+              e.target.value = '';
+            }
+          };
+        }
+
         const formWarga = document.getElementById('form-pengaturan-warga');
         if (formWarga && me) {
           formWarga.onsubmit = async (e) => {
@@ -4443,8 +4549,13 @@
             if ((fd.passwordBaru || '').trim()) {
               payload.password = fd.passwordBaru.trim();
             }
+            if (uploadedFotoWarga) {
+              payload.fotoProfil = uploadedFotoWarga;
+              currentUser.fotoProfil = uploadedFotoWarga;
+              window._refreshUserAvatars(currentUser);
+            }
             await dbUpdate('warga', me.id, payload);
-            showToast('Perubahan akun Anda berhasil disimpan!');
+            showToast('Perubahan akun & foto profil Anda berhasil disimpan!');
             navigateTo('pengaturan', true);
           };
         }
@@ -4457,6 +4568,7 @@
       ]);
       const cfg = cfgList[0] || SEED_DATA.pengaturan_rt[0];
       const sortedSlides = (slides || []).sort((a, b) => Number(a.urutan || 0) - Number(b.urutan || 0));
+      const adminFotoAwal = cfg.fotoProfilAdmin || currentUser?.fotoProfil || 'https://lh3.googleusercontent.com/d/11hmvVofXOcGdvbh4BTiySJBCeR9hYzZn';
 
       container.innerHTML = `
         <div class="clay-card p-5 space-y-5">
@@ -4464,10 +4576,21 @@
             <h3 class="text-base font-extrabold text-ink flex items-center gap-2">
               <i data-lucide="settings" class="w-4 h-4 text-[#7C6AC4]"></i> Pengaturan RT
             </h3>
-            <p class="text-[11px] text-muted">Kelola informasi profil lingkungan dan pengurus RT</p>
+            <p class="text-[11px] text-muted">Kelola foto profil admin, informasi profil lingkungan, dan pengurus RT</p>
           </div>
 
           <form id="form-pengaturan" class="space-y-4 text-xs">
+            <div class="flex flex-wrap items-center gap-4 p-4 rounded-[20px] bg-[#F8F2F0] border border-white/80">
+              <div id="admin-foto-preview" class="w-16 h-16 rounded-full bg-gradient-to-br from-[#A697E3] to-[#8A78D1] text-white flex items-center justify-center text-2xl font-extrabold overflow-hidden shadow-md shrink-0">
+                <img src="${esc(adminFotoAwal)}" alt="Foto Profil Admin" onerror="this.style.display='none'; this.parentElement.textContent='A';" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex-1 min-w-[200px] space-y-1.5">
+                <label class="font-bold text-inkSoft block">Foto Profil Admin (HP / Komputer)</label>
+                <input type="file" id="admin-foto-input" accept="image/*" class="clay-input w-full px-3 py-2 text-[11px] file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-[#EAE2FB] file:text-[#5B4D96] cursor-pointer" />
+                <p class="text-[10px] text-muted">Otomatis dikompres agar ringan saat disimpan.</p>
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="font-bold ml-2">Nama RT / RW</label>
@@ -4553,11 +4676,33 @@
       `;
 
       const form = document.getElementById('form-pengaturan');
+      let uploadedFotoAdmin = '';
+      const fotoInpAdmin = document.getElementById('admin-foto-input');
+      const fotoPrevAdmin = document.getElementById('admin-foto-preview');
+      if (fotoInpAdmin) {
+        fotoInpAdmin.onchange = async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            uploadedFotoAdmin = await compressImageFile(file);
+            if (fotoPrevAdmin) fotoPrevAdmin.innerHTML = `<img src="${uploadedFotoAdmin}" alt="Preview" class="w-full h-full object-cover" />`;
+          } catch (err) {
+            showToast(err.message, 'error');
+            e.target.value = '';
+          }
+        };
+      }
+
       if (form && isAdmin()) {
         form.onsubmit = async (e) => {
           e.preventDefault();
           const fd = Object.fromEntries(new FormData(e.target).entries());
           fd.nominalIuranDefault = Number(fd.nominalIuranDefault || 0);
+          if (uploadedFotoAdmin) {
+            fd.fotoProfilAdmin = uploadedFotoAdmin;
+            currentUser.fotoProfil = uploadedFotoAdmin;
+            window._refreshUserAvatars(currentUser);
+          }
           if (cfg.id) {
             await dbUpdate('pengaturan_rt', cfg.id, fd);
           } else {
@@ -4567,7 +4712,7 @@
             const rtEl = document.getElementById('sidebar-rt-name');
             if (rtEl) rtEl.textContent = fd.namaRt;
           }
-          showToast('Pengaturan RT berhasil disimpan!');
+          showToast('Pengaturan RT & foto profil berhasil disimpan!');
           navigateTo('pengaturan', true);
         };
       }
@@ -4702,6 +4847,66 @@
     // 16. INISIALISASI APLIKASI
     // =========================================================================
     (async function init() {
+      const formWarga = document.getElementById('form-login-warga');
+      if (formWarga) {
+        formWarga.onsubmit = async (e) => {
+          e.preventDefault();
+          const uname = (document.getElementById('warga-username')?.value || '').trim().toLowerCase();
+          const pwd = (document.getElementById('warga-password')?.value || '').trim();
+          const wargaList = await dbGetAll('warga');
+          const found = wargaList.find(w =>
+            ((w.username || '').toLowerCase() === uname ||
+             (w.namaLengkap || '').toLowerCase() === uname ||
+             (w.noRumah || '').toLowerCase() === uname) &&
+            (w.password || 'rt02oke') === pwd
+          );
+          if (!found) {
+            return showToast('Nama / username / no. rumah atau password salah!', 'error');
+          }
+          await enterApp({
+            id: found.id,
+            nama: found.namaLengkap,
+            noRumah: found.noRumah,
+            role: 'warga',
+            fotoProfil: found.fotoProfil || ''
+          });
+        };
+      }
+
+      const formAdmin = document.getElementById('form-login-admin');
+      if (formAdmin) {
+        formAdmin.onsubmit = async (e) => {
+          e.preventDefault();
+          const email = (document.getElementById('admin-email')?.value || '').trim();
+          const pwd = (document.getElementById('admin-password')?.value || '').trim();
+          if (IS_PREVIEW) {
+            if (email === 'admin@rt02.id' && pwd === 'admin123') {
+              await enterApp({
+                id: 'admin_rt02',
+                nama: 'Ketua RT 02',
+                email,
+                role: 'admin'
+              });
+            } else {
+              showToast('Email atau password admin salah!', 'error');
+            }
+          } else {
+            try {
+              const cred = await signInWithEmailAndPassword(auth, email, pwd);
+              await enterApp({
+                id: cred.user.uid,
+                nama: 'Ketua RT 02',
+                email: cred.user.email,
+                role: 'admin'
+              });
+            } catch (err) {
+              console.error(err);
+              showToast('Login Firebase gagal: periksa email & password admin.', 'error');
+            }
+          }
+        };
+      }
+
       if (!IS_PREVIEW) {
         const badge = document.getElementById('mode-badge');
         badge.className = 'inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-[11px] font-bold bg-[#E3F5EA] text-[#226B44]';
